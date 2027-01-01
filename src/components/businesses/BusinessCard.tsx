@@ -31,7 +31,7 @@ export function BusinessCard({ business }: BusinessCardProps) {
 
       <div className="flex flex-1 flex-col p-6">
         <div className="flex items-center gap-1.5 text-xs text-muted">
-          <span className="font-medium text-forest">
+          <span className="font-medium text-raspberry">
             {BUSINESS_CATEGORY_LABELS[business.category]}
           </span>
           <span aria-hidden="true">·</span>
@@ -40,7 +40,7 @@ export function BusinessCard({ business }: BusinessCardProps) {
 
         <Link
           href={`/businesses/${business.slug}`}
-          className="mt-2 font-display text-xl font-semibold leading-snug tracking-[-0.02em] text-ink transition-colors group-hover:text-forest line-clamp-1"
+          className="mt-2 font-display text-xl font-semibold leading-snug tracking-[-0.02em] text-ink transition-colors group-hover:text-raspberry line-clamp-1"
         >
           {business.name}
         </Link>
@@ -50,7 +50,7 @@ export function BusinessCard({ business }: BusinessCardProps) {
         </p>
 
         <div className="mt-auto pt-5 flex items-center justify-between gap-2 border-t border-line/80 text-xs">
-          <span className={business.verification_status === 'verified' ? 'font-semibold text-forest' : 'text-muted'}>
+          <span className={business.verification_status === 'verified' ? 'font-semibold text-raspberry' : 'text-muted'}>
             {business.verification_status === 'verified'
               ? 'Verified business'
               : business.is_demo
@@ -59,7 +59,7 @@ export function BusinessCard({ business }: BusinessCardProps) {
           </span>
           <Link
             href={`/businesses/${business.slug}`}
-            className="editorial-link font-semibold text-ink hover:text-forest whitespace-nowrap shrink-0"
+            className="editorial-link font-semibold text-ink hover:text-raspberry whitespace-nowrap shrink-0"
           >
             View profile
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -104,7 +104,7 @@ export function MarketplaceExplorer({
               onChange={(e) => setSearchText(e.target.value)}
               placeholder="Search Irish potatoes, climbing beans, honey, tomatoes..."
               aria-label="Search marketplace products"
-              className="h-12 w-full rounded-none border border-line-strong bg-ivory pl-10 pr-10 text-sm text-ink placeholder:text-muted/85 transition-colors focus:border-forest focus:bg-white focus:outline-none focus:ring-2 focus:ring-forest/15"
+              className="h-12 w-full rounded-none border border-line-strong bg-ivory pl-10 pr-10 text-sm text-ink placeholder:text-muted/85 transition-colors focus:border-raspberry focus:bg-white focus:outline-none focus:ring-2 focus:ring-raspberry/15"
             />
             {searchText && (
               <button
@@ -114,7 +114,7 @@ export function MarketplaceExplorer({
                   if (initialFilters.search) updateQuery({ search: null });
                 }}
                 aria-label="Clear search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-ink cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-raspberry-deep cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -170,7 +170,7 @@ export function MarketplaceExplorer({
             <button
               type="button"
               onClick={resetAll}
-              className="editorial-link ml-auto text-xs font-semibold text-forest hover:text-forest-deep whitespace-nowrap shrink-0 cursor-pointer"
+              className="editorial-link ml-auto text-xs font-semibold text-raspberry hover:text-raspberry-deep whitespace-nowrap shrink-0 cursor-pointer"
             >
               Reset filters
             </button>
@@ -191,8 +191,8 @@ export function MarketplaceExplorer({
             className={cn(
               'inline-flex h-9 items-center gap-2 rounded-none px-3.5 text-xs font-semibold transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer',
               initialFilters.category === 'all'
-                ? 'bg-forest text-white'
-                : 'border border-line bg-ivory text-ink hover:border-forest hover:text-forest'
+                ? 'bg-raspberry text-white'
+                : 'border border-line bg-ivory text-ink hover:border-raspberry hover:text-raspberry'
             )}
           >
             <span>All Categories</span>
@@ -218,8 +218,8 @@ export function MarketplaceExplorer({
                 className={cn(
                   'inline-flex h-9 items-center gap-2 rounded-none px-3.5 text-xs font-semibold transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer',
                   active
-                    ? 'bg-forest text-white'
-                    : 'border border-line bg-ivory text-ink hover:border-forest hover:text-forest'
+                    ? 'bg-raspberry text-white'
+                    : 'border border-line bg-ivory text-ink hover:border-raspberry hover:text-raspberry'
                 )}
               >
                 <span>{cat.name}</span>
@@ -268,7 +268,7 @@ export function MarketplaceExplorer({
           transition={{ duration: 0.28 }}
           className="border border-line bg-stone/65 px-6 py-16 text-center"
         >
-          <span className="mx-auto inline-flex h-12 w-12 items-center justify-center bg-ivory border border-line text-forest">
+          <span className="mx-auto inline-flex h-12 w-12 items-center justify-center bg-ivory border border-line text-raspberry">
             <Sprout className="h-6 w-6" aria-hidden="true" />
           </span>
           <h2 className="mt-5 font-display text-2xl font-medium tracking-[-0.02em] text-ink sm:text-3xl">

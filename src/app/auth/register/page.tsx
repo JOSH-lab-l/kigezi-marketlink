@@ -88,7 +88,7 @@ export default function RegisterPage() {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               required
-              className="h-11 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
+              className="h-11 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
             />
           </label>
           <label className="block space-y-1 text-xs font-medium text-muted">
@@ -98,7 +98,7 @@ export default function RegisterPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="h-11 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
+              className="h-11 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
             />
           </label>
           <label className="block space-y-1 text-xs font-medium text-muted">
@@ -109,7 +109,7 @@ export default function RegisterPage() {
               onChange={(e) => setPhone(e.target.value)}
               required
               placeholder="+256 7XX XXX XXX"
-              className="h-11 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
+              className="h-11 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
             />
           </label>
           <label className="block space-y-1 text-xs font-medium text-muted">
@@ -117,7 +117,7 @@ export default function RegisterPage() {
             <select
               value={intendedRole}
               onChange={(e) => setIntendedRole(e.target.value as typeof intendedRole)}
-              className="h-11 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-forest focus:outline-none"
+              className="h-11 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
             >
               <option value="customer">Customer / Buyer</option>
               <option value="seller">Farmer / Produce Seller</option>
@@ -133,17 +133,17 @@ export default function RegisterPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
               minLength={8}
-              className="h-11 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
+              className="h-11 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
             />
           </label>
 
           {error && <p className="text-xs font-medium text-red-700">{error}</p>}
-          {success && <p className="text-xs font-medium text-forest">{success}</p>}
+          {success && <p className="text-xs font-medium text-raspberry">{success}</p>}
 
           <button
             type="submit"
             disabled={busy}
-            className="h-11 w-full rounded-lg bg-forest text-sm font-semibold text-white transition-colors hover:bg-forest-deep disabled:opacity-60"
+            className="h-11 w-full rounded-lg bg-raspberry text-sm font-semibold text-white transition-colors hover:bg-ink disabled:opacity-60"
           >
             {busy ? 'Creating account…' : 'Register'}
           </button>
@@ -151,7 +151,7 @@ export default function RegisterPage() {
 
         <p className="mt-5 text-center text-xs text-muted">
           Already have an account?{' '}
-          <Link href="/auth/login" className="font-semibold text-forest hover:underline underline-offset-4">
+          <Link href="/auth/login" className="font-semibold text-raspberry hover:underline underline-offset-4">
             Sign in
           </Link>
         </p>

@@ -156,7 +156,7 @@ export function ProductPurchasePanel({
     <div className="space-y-6 border border-line bg-white p-6 sm:p-7">
       <div className="flex items-start justify-between gap-4 border-b border-line pb-5">
         <div>
-          <p className="font-mono text-3xl font-semibold text-forest tabular-nums leading-none">
+          <p className="font-mono text-3xl font-semibold text-raspberry tabular-nums leading-none">
             {formatUGX(product.price)}
           </p>
           <p className="mt-2 text-sm text-muted">
@@ -172,11 +172,11 @@ export function ProductPurchasePanel({
           className={cn(
             'inline-flex h-11 w-11 items-center justify-center rounded-none border transition-colors cursor-pointer shrink-0',
             favSaved
-              ? 'border-forest bg-cream text-forest'
-              : 'border-line text-muted hover:border-forest hover:text-forest'
+              ? 'border-raspberry bg-cream text-raspberry'
+              : 'border-line text-muted hover:border-raspberry hover:text-raspberry'
           )}
         >
-          <Heart className={cn('h-5 w-5', favSaved && 'fill-forest')} aria-hidden="true" />
+          <Heart className={cn('h-5 w-5', favSaved && 'fill-raspberry')} aria-hidden="true" />
         </motion.button>
       </div>
 
@@ -188,7 +188,7 @@ export function ProductPurchasePanel({
           <span
             className={cn(
               'font-mono text-sm font-semibold tabular-nums',
-              available ? 'text-forest' : 'text-red-700'
+              available ? 'text-raspberry' : 'text-red-700'
             )}
           >
             {available
@@ -200,21 +200,21 @@ export function ProductPurchasePanel({
           <span className="text-muted">Seller</span>
           <span className="inline-flex items-center gap-1.5 font-medium text-ink">
             {product.seller?.seller_verification_status === 'verified' && (
-              <ShieldCheck className="h-4 w-4 text-forest shrink-0" aria-hidden="true" />
+              <ShieldCheck className="h-4 w-4 text-raspberry shrink-0" aria-hidden="true" />
             )}
             <span>{product.seller?.full_name || 'Local Seller'}</span>
           </span>
         </div>
         <div className="flex items-center justify-between gap-3">
           <span className="text-muted">Verification</span>
-          <span className={product.seller?.seller_verification_status === 'verified' ? 'font-medium text-forest' : 'text-muted'}>
+          <span className={product.seller?.seller_verification_status === 'verified' ? 'font-medium text-raspberry' : 'text-muted'}>
             {product.seller?.seller_verification_status === 'verified'
               ? 'Verified seller'
               : 'Pending verification'}
           </span>
         </div>
         {product.is_demo && (
-          <p className="bg-cream px-3 py-2 text-xs font-medium text-forest">
+          <p className="bg-cream px-3 py-2 text-xs font-medium text-raspberry">
             Demonstration listing — live ordering activates once Supabase is connected.
           </p>
         )}
@@ -234,7 +234,7 @@ export function ProductPurchasePanel({
                 aria-label="Decrease quantity"
                 onClick={() => setQuantity((q) => Math.max(minQty, q - 1))}
                 disabled={quantity <= minQty}
-                className="inline-flex h-11 w-10 items-center justify-center rounded-none border border-line-strong bg-ivory text-ink hover:border-forest hover:text-forest disabled:opacity-40 cursor-pointer shrink-0"
+                className="inline-flex h-11 w-10 items-center justify-center rounded-none border border-line-strong bg-ivory text-ink hover:border-raspberry hover:text-raspberry disabled:opacity-40 cursor-pointer shrink-0"
               >
                 <Minus className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -254,7 +254,7 @@ export function ProductPurchasePanel({
                 aria-label="Increase quantity"
                 onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
                 disabled={quantity >= maxQty}
-                className="inline-flex h-11 w-10 items-center justify-center rounded-none border border-line-strong bg-ivory text-ink hover:border-forest hover:text-forest disabled:opacity-40 cursor-pointer shrink-0"
+                className="inline-flex h-11 w-10 items-center justify-center rounded-none border border-line-strong bg-ivory text-ink hover:border-raspberry hover:text-raspberry disabled:opacity-40 cursor-pointer shrink-0"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -305,7 +305,7 @@ export function ProductPurchasePanel({
 
         <div className="flex items-center justify-between bg-stone px-4 py-3 text-sm">
           <span className="text-muted">Estimated total</span>
-          <span className="font-mono text-base font-semibold text-forest tabular-nums">
+          <span className="font-mono text-base font-semibold text-raspberry tabular-nums">
             {formatUGX(estimatedTotal)}
           </span>
         </div>
@@ -344,7 +344,7 @@ export function ProductPurchasePanel({
             className={cn(
               'flex items-start gap-2 border px-3.5 py-2.5 text-xs font-medium',
               orderFeedback.type === 'ok'
-                ? 'border-forest/25 bg-cream text-forest'
+                ? 'border-raspberry/25 bg-cream text-raspberry'
                 : 'border-red-200 bg-red-50 text-red-800'
             )}
           >
@@ -381,7 +381,7 @@ export function ProductPurchasePanel({
           rows={3}
           required
           placeholder="Ask about harvest date, bulk pricing, or transport options..."
-          className="w-full rounded-none border border-line-strong bg-ivory p-3.5 text-sm text-ink placeholder:text-muted/80 transition-colors focus:border-forest focus:bg-white focus:outline-none focus:ring-2 focus:ring-forest/15"
+          className="w-full rounded-none border border-line-strong bg-ivory p-3.5 text-sm text-ink placeholder:text-muted/80 transition-colors focus:border-raspberry focus:bg-white focus:outline-none focus:ring-2 focus:ring-raspberry/15"
         />
         <Button type="submit" variant="secondary" size="md" loading={enquiryBusy}>
           <Send className="h-3.5 w-3.5" aria-hidden="true" />
@@ -394,7 +394,7 @@ export function ProductPurchasePanel({
             className={cn(
               'flex items-start gap-2 border px-3.5 py-2.5 text-xs font-medium',
               enquiryFeedback.type === 'ok'
-                ? 'border-forest/25 bg-cream text-forest'
+                ? 'border-raspberry/25 bg-cream text-raspberry'
                 : 'border-red-200 bg-red-50 text-red-800'
             )}
           >

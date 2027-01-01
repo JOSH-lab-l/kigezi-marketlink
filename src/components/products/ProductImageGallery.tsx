@@ -64,7 +64,7 @@ export function ProductImageGallery({ images, productName }: ProductImageGallery
             type="button"
             onClick={() => setLightboxOpen(true)}
             aria-label="Open full-size image view"
-            className="absolute right-4 bottom-4 inline-flex h-10 w-10 items-center justify-center bg-ivory/95 text-ink transition-colors hover:bg-forest hover:text-white cursor-pointer"
+            className="absolute right-4 bottom-4 inline-flex h-10 w-10 items-center justify-center bg-ivory/95 text-ink transition-colors hover:bg-raspberry hover:text-white cursor-pointer"
           >
             <Expand className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -78,7 +78,7 @@ export function ProductImageGallery({ images, productName }: ProductImageGallery
                 setActiveIndex((prev) => (prev - 1 + safeImages.length) % safeImages.length)
               }
               aria-label="Previous product image"
-              className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center bg-ivory/90 text-ink transition-colors hover:bg-forest hover:text-white cursor-pointer"
+              className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center bg-ivory/90 text-ink transition-colors hover:bg-raspberry hover:text-white cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -86,7 +86,7 @@ export function ProductImageGallery({ images, productName }: ProductImageGallery
               type="button"
               onClick={() => setActiveIndex((prev) => (prev + 1) % safeImages.length)}
               aria-label="Next product image"
-              className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center bg-ivory/90 text-ink transition-colors hover:bg-forest hover:text-white cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center bg-ivory/90 text-ink transition-colors hover:bg-raspberry hover:text-white cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -106,7 +106,7 @@ export function ProductImageGallery({ images, productName }: ProductImageGallery
               className={cn(
                 'aspect-[4/3] overflow-hidden border bg-stone transition-all cursor-pointer',
                 index === activeIndex
-                  ? 'border-forest ring-2 ring-forest/25'
+                  ? 'border-raspberry ring-2 ring-raspberry/25'
                   : 'border-line opacity-75 hover:opacity-100 hover:border-line-strong'
               )}
             >
@@ -127,13 +127,13 @@ export function ProductImageGallery({ images, productName }: ProductImageGallery
             aria-modal="true"
             aria-label={`${productName} image preview`}
             onClick={() => setLightboxOpen(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-forest-deep/92 p-4 backdrop-blur-xs"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-ink/92 p-4 backdrop-blur-xs"
           >
             <button
               type="button"
               onClick={() => setLightboxOpen(false)}
               aria-label="Close image preview"
-              className="absolute right-5 top-5 inline-flex h-11 w-11 items-center justify-center border border-ivory/35 text-ivory transition-colors hover:bg-ivory hover:text-forest-deep cursor-pointer"
+              className="absolute right-5 top-5 inline-flex h-11 w-11 items-center justify-center border border-ivory/35 text-ivory transition-colors hover:bg-ivory hover:text-ink cursor-pointer"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>

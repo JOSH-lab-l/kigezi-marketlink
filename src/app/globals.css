@@ -1,50 +1,50 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Kigezi MarketLink palette paired with Durable warm ivory ground */
-  --color-ivory: #FEFCFB;
-  --color-cream: #F8F5E9;
-  --color-cream-deep: #EFEADF;
-  --color-stone: #F2EFE6;
-  --color-surface: #F7F5EF;
+  /* Official Kigezi MarketLink palette — Ivory + Charcoal + Raspberry Pink */
+  --color-ivory: #F8F6F2;
+  --color-cream: #F1EEE9;
+  --color-cream-deep: #E8E4DF;
+  --color-stone: #F3F0EB;
+  --color-surface: #FFFFFF;
 
-  --color-forest: #174B32;
-  --color-forest-deep: #0F3523;
-  --color-forest-soft: #215E40;
-  --color-gold: #F2BD45;
-  --color-gold-deep: #D9A228;
-  --color-lime: #A7C957;
-  --color-lime-soft: #EAF2D6;
+  --color-charcoal: #171717;
+  --color-charcoal-deep: #101010;
+  --color-raspberry: #C92D55;
+  --color-raspberry-deep: #A91F43;
+  --color-raspberry-soft: #F7E8EC;
+  --color-gold: #E8C66A;
+  --color-gold-deep: #D4AE4E;
 
   /* Neutral inks & crisp editorial hairlines */
-  --color-ink: #101D17;
-  --color-ink-soft: #21322A;
-  --color-muted: #4A5A52;
-  --color-line: #D7DDD8;
-  --color-line-strong: #B9C4BC;
+  --color-ink: #171717;
+  --color-ink-soft: #2B2A29;
+  --color-muted: #77736F;
+  --color-line: #E8E4DF;
+  --color-line-strong: #D3CEC6;
 
-  /* Typography — Schibsted Grotesk display (matches Durable reference) */
+  /* Typography — Schibsted Grotesk display */
   --font-display: var(--font-schibsted), "Schibsted Grotesk", system-ui, sans-serif;
   --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
 
   /* Subtle editorial elevation */
-  --shadow-card: 0 1px 0 rgba(16, 29, 23, 0.04);
-  --shadow-card-hover: 0 16px 32px rgba(15, 53, 35, 0.09);
-  --shadow-header: 0 1px 0 rgba(215, 221, 216, 0.95);
+  --shadow-card: 0 1px 0 rgba(23, 23, 23, 0.04);
+  --shadow-card-hover: 0 18px 36px rgba(23, 23, 23, 0.09);
+  --shadow-header: 0 4px 20px rgba(23, 23, 23, 0.06);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #fefcfb;
-    color: #101d17;
+    background-color: #f8f6f2;
+    color: #171717;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #fefcfb;
-    color: #101d17;
+    background-color: #f8f6f2;
+    color: #171717;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -62,12 +62,12 @@
   }
 
   ::selection {
-    background-color: #f2bd45;
-    color: #101d17;
+    background-color: #c92d55;
+    color: #ffffff;
   }
 
   :focus-visible {
-    outline: 2px solid #174b32;
+    outline: 2px solid #c92d55;
     outline-offset: 2px;
   }
 }
@@ -85,7 +85,7 @@
   display: none;
 }
 
-/* Signature Durable editorial sliding underline link */
+/* Editorial sliding underline link */
 .editorial-link {
   position: relative;
   display: inline-flex;
@@ -104,7 +104,7 @@
   background-color: currentColor;
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .editorial-link:hover::after,
@@ -123,7 +123,7 @@
 }
 
 .skeleton-shimmer {
-  background: linear-gradient(90deg, #f2efe6 25%, #e6e1d3 50%, #f2efe6 75%);
+  background: linear-gradient(90deg, #f1eee9 25%, #e5e0d8 50%, #f1eee9 75%);
   background-size: 200% 100%;
   animation: kigezi-shimmer 1.6s ease-in-out infinite;
 }
@@ -134,15 +134,15 @@
   }
   .skeleton-shimmer {
     animation: none;
-    background: #f2efe6;
+    background: #f1eee9;
   }
   .editorial-link::after {
     transition: none;
   }
 }
 
-.bg-forest-mesh {
+.bg-editorial-mesh {
   background-image:
-    radial-gradient(at 15% 15%, rgba(167, 201, 87, 0.14) 0px, transparent 55%),
-    radial-gradient(at 88% 90%, rgba(242, 189, 69, 0.15) 0px, transparent 50%);
+    radial-gradient(at 15% 15%, rgba(201, 45, 85, 0.16) 0px, transparent 55%),
+    radial-gradient(at 88% 90%, rgba(232, 198, 106, 0.14) 0px, transparent 50%);
 }

@@ -3,7 +3,7 @@ import { BusinessCardSkeleton, Skeleton } from '@/components/ui/Skeleton';
 export default function BusinessesLoading() {
   return (
     <div>
-      <div className="bg-forest-deep">
+      <div className="bg-ink">
         <div className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
           <Skeleton className="h-3.5 w-36 opacity-25" />
           <Skeleton className="mt-4 h-12 w-96 max-w-full opacity-25" />

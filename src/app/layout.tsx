@@ -5,6 +5,7 @@ import { MotionProvider } from '@/components/layout/MotionProvider';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { getServerSession } from '@/lib/auth/session';
+import { getPublicContactConfig } from '@/lib/supabase/config';
 
 const schibsted = Schibsted_Grotesk({
   subsets: ['latin'],
@@ -53,7 +54,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#174B32',
+  themeColor: '#C92D55',
   width: 'device-width',
   initialScale: 1,
 };
@@ -64,6 +65,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const session = await getServerSession();
+  const contact = getPublicContactConfig();
 
   return (
     <html
@@ -73,7 +75,7 @@ export default async function RootLayout({
       <body className="min-h-screen flex flex-col bg-ivory text-ink">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-forest focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-raspberry focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
         >
           Skip to main content
         </a>
@@ -81,6 +83,7 @@ export default async function RootLayout({
           <SiteHeader
             isAuthenticated={Boolean(session.user)}
             isAdmin={session.roles.includes('admin')}
+            contactPhone={contact.phone}
           />
           <main id="main-content" className="flex-1">
             {children}

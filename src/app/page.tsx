@@ -15,6 +15,7 @@ import { SafeImage } from '@/components/ui/SafeImage';
 import { buttonClasses } from '@/components/ui/Button';
 import { Reveal, StaggerGrid, StaggerItem } from '@/components/ui/Reveal';
 import { HeroSection } from '@/components/home/HeroSection';
+import { GalleryScrollCard } from '@/components/home/GalleryScrollCard';
 
 export const dynamic = 'force-dynamic';
 
@@ -103,7 +104,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 items-start">
             <Reveal>
-              <p className="font-mono text-xs font-medium text-forest">
+              <p className="font-mono text-xs font-medium text-raspberry">
                 01 / Why we&apos;re building this
               </p>
               <h2 className="mt-3 max-w-[580px] font-display text-[clamp(2rem,3.4vw,3.15rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
@@ -155,7 +156,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <Reveal className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="font-mono text-xs font-medium text-forest">
+              <p className="font-mono text-xs font-medium text-raspberry">
                 02 / What belongs here
               </p>
               <h2 className="mt-2 font-display text-[clamp(1.9rem,3.2vw,3rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
@@ -171,7 +172,7 @@ export default async function HomePage() {
             {/* Tall left featured photo card spanning 2 rows */}
             <Link
               href="/marketplace"
-              className="group relative flex min-h-[380px] flex-col justify-end overflow-hidden bg-forest-deep p-7 text-ivory lg:row-span-2 lg:min-h-0"
+              className="group relative flex min-h-[380px] flex-col justify-end overflow-hidden bg-ink p-7 text-ivory lg:row-span-2 lg:min-h-0"
             >
               <div className="absolute inset-0">
                 <SafeImage
@@ -182,7 +183,7 @@ export default async function HomePage() {
               </div>
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-forest-deep/92 via-forest-deep/38 to-transparent"
+                className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/38 to-transparent"
               />
               <div className="relative z-10 max-w-sm">
                 <p className="font-mono text-xs text-gold">
@@ -208,23 +209,23 @@ export default async function HomePage() {
             >
               <div>
                 <p className="font-mono text-xs text-muted">01 / Local discovery</p>
-                <h3 className="mt-2.5 font-display text-[clamp(1.4rem,2vw,1.9rem)] font-medium leading-tight text-ink transition-colors group-hover:text-forest">
+                <h3 className="mt-2.5 font-display text-[clamp(1.4rem,2vw,1.9rem)] font-medium leading-tight text-ink transition-colors group-hover:text-raspberry">
                   Businesses worth finding
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
                   Find shops, hotels, restaurants, agricultural suppliers and tourism services in a directory made for local searches.
                 </p>
               </div>
-              <span className="editorial-link self-start mt-5 text-xs font-semibold text-ink group-hover:text-forest">
+              <span className="editorial-link self-start mt-5 text-xs font-semibold text-ink group-hover:text-raspberry">
                 Explore the directory
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
             </Link>
 
-            {/* 02 / Kigezi AI — Contrasting forest-green tile echoing Durable .x-offer-olive */}
+            {/* 02 / Kigezi AI — Contrasting charcoal tile for visual balance */}
             <Link
               href="/ask-kigezi"
-              className="group flex min-h-[220px] flex-col justify-between bg-forest p-7 text-ivory transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[var(--shadow-card-hover)]"
+              className="group flex min-h-[220px] flex-col justify-between bg-ink p-7 text-ivory transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[var(--shadow-card-hover)]"
             >
               <div>
                 <p className="font-mono text-xs text-ivory/75">02 / Kigezi AI</p>
@@ -248,14 +249,14 @@ export default async function HomePage() {
             >
               <div>
                 <p className="font-mono text-xs text-muted">03 / For sellers</p>
-                <h3 className="mt-2.5 font-display text-[clamp(1.4rem,2vw,1.9rem)] font-medium leading-tight text-ink transition-colors group-hover:text-forest">
+                <h3 className="mt-2.5 font-display text-[clamp(1.4rem,2vw,1.9rem)] font-medium leading-tight text-ink transition-colors group-hover:text-raspberry">
                   Keep your stock in view
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
                   Seller accounts and inventory tools let you add products, update UGX prices, manage stock and receive enquiries.
                 </p>
               </div>
-              <span className="editorial-link self-start mt-5 text-xs font-semibold text-ink group-hover:text-forest">
+              <span className="editorial-link self-start mt-5 text-xs font-semibold text-ink group-hover:text-raspberry">
                 Open seller studio
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
@@ -268,14 +269,14 @@ export default async function HomePage() {
             >
               <div>
                 <p className="font-mono text-xs text-muted">04 / Promotion</p>
-                <h3 className="mt-2.5 font-display text-[clamp(1.4rem,2vw,1.9rem)] font-medium leading-tight text-ink transition-colors group-hover:text-forest">
+                <h3 className="mt-2.5 font-display text-[clamp(1.4rem,2vw,1.9rem)] font-medium leading-tight text-ink transition-colors group-hover:text-raspberry">
                   Make room for your business
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
                   Monthly advertising packages start at UGX 10,000. Share what you sell and where your customers are.
                 </p>
               </div>
-              <span className="editorial-link self-start mt-5 text-xs font-semibold text-ink group-hover:text-forest">
+              <span className="editorial-link self-start mt-5 text-xs font-semibold text-ink group-hover:text-raspberry">
                 See advertising
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
@@ -288,7 +289,7 @@ export default async function HomePage() {
                 <Link
                   key={cat.id}
                   href={`/marketplace?category=${encodeURIComponent(cat.slug)}`}
-                  className="editorial-link justify-between text-sm font-medium text-ink hover:text-forest"
+                  className="editorial-link justify-between text-sm font-medium text-ink hover:text-raspberry"
                 >
                   <span className="truncate">{cat.name}</span>
                   <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
@@ -300,11 +301,11 @@ export default async function HomePage() {
       </section>
 
       {/* 4. #gallery — 03 / Around the market (exact 300px / 1fr Durable layout) */}
-      <section id="gallery" className="overflow-hidden bg-ivory py-[72px] lg:py-[104px]">
+      <section id="gallery" className="overflow-x-clip bg-ivory py-[72px] lg:py-[104px]">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-10 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-14">
             <Reveal>
-              <p className="font-mono text-xs font-medium text-forest">
+              <p className="font-mono text-xs font-medium text-raspberry">
                 03 / Around the market
               </p>
               <h2 className="mt-3 font-display text-[clamp(1.9rem,3vw,2.75rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
@@ -316,14 +317,14 @@ export default async function HomePage() {
               <div className="mt-6 flex flex-col items-start gap-3">
                 <Link
                   href="/businesses"
-                  className="editorial-link text-sm font-semibold text-ink hover:text-forest"
+                  className="editorial-link text-sm font-semibold text-ink hover:text-raspberry"
                 >
                   Discover local businesses
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/marketplace"
-                  className="editorial-link text-sm font-semibold text-forest"
+                  className="editorial-link text-sm font-semibold text-raspberry"
                 >
                   View all produce
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -331,33 +332,35 @@ export default async function HomePage() {
               </div>
             </Reveal>
 
-            <div>
+            <div className="py-3">
               {featuredRes.items.length > 0 ? (
-                <StaggerGrid className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {featuredRes.items.slice(0, 3).map((product) => (
-                    <StaggerItem key={product.id} className="h-full">
-                      <ProductCard product={product} />
-                    </StaggerItem>
+                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {featuredRes.items.slice(0, 3).map((product, index) => (
+                    <GalleryScrollCard key={product.id} index={index}>
+                      <ProductCard product={product} disableHoverLift />
+                    </GalleryScrollCard>
                   ))}
-                </StaggerGrid>
+                </div>
               ) : (
-                <div className="grid gap-4 sm:grid-cols-3">
-                  {HARVEST_SHOWCASE.map((item) => (
-                    <div key={item.label} className="group overflow-hidden bg-stone">
-                      <div className="aspect-[3/4] w-full overflow-hidden bg-cream">
-                        <SafeImage
-                          src={item.src}
-                          alt={item.alt}
-                          className="transition-transform duration-500 ease-out group-hover:scale-105"
-                        />
+                <div className="grid gap-6 sm:grid-cols-3">
+                  {HARVEST_SHOWCASE.map((item, index) => (
+                    <GalleryScrollCard key={item.label} index={index}>
+                      <div className="group h-full overflow-hidden bg-stone transition-colors duration-300 hover:bg-surface">
+                        <div className="aspect-[3/4] w-full overflow-hidden bg-cream">
+                          <SafeImage
+                            src={item.src}
+                            alt={item.alt}
+                            className="transition-transform duration-700 ease-out group-hover:scale-105"
+                          />
+                        </div>
+                        <div className="p-4">
+                          <p className="font-mono text-xs text-raspberry">{item.label}</p>
+                          <p className="mt-1 font-display text-base font-semibold text-ink transition-colors duration-300 group-hover:text-raspberry">
+                            {item.region}
+                          </p>
+                        </div>
                       </div>
-                      <div className="p-4">
-                        <p className="font-mono text-xs text-forest">{item.label}</p>
-                        <p className="mt-1 font-display text-base font-semibold text-ink">
-                          {item.region}
-                        </p>
-                      </div>
-                    </div>
+                    </GalleryScrollCard>
                   ))}
                 </div>
               )}
@@ -365,19 +368,19 @@ export default async function HomePage() {
           </div>
 
           {featuredRes.items.length > 3 && (
-            <StaggerGrid className="mt-10 grid gap-5 border-t border-line pt-10 sm:grid-cols-2 lg:grid-cols-3">
-              {featuredRes.items.slice(3).map((product) => (
-                <StaggerItem key={product.id} className="h-full">
-                  <ProductCard product={product} />
-                </StaggerItem>
+            <div className="mt-12 grid gap-6 border-t border-line py-3 pt-12 sm:grid-cols-2 lg:grid-cols-3">
+              {featuredRes.items.slice(3).map((product, index) => (
+                <GalleryScrollCard key={product.id} index={index}>
+                  <ProductCard product={product} disableHoverLift />
+                </GalleryScrollCard>
               ))}
-            </StaggerGrid>
+            </div>
           )}
         </div>
       </section>
 
-      {/* 5. #voices — 04 / The connections that matter (inverse deep-forest band, ZERO fake testimonials) */}
-      <section id="voices" className="bg-forest-deep py-[72px] text-ivory lg:py-[104px]">
+      {/* 5. #voices — 04 / The connections that matter (inverse charcoal band, ZERO fake testimonials) */}
+      <section id="voices" className="bg-ink py-[72px] text-ivory lg:py-[104px]">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <Reveal className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div>
@@ -420,7 +423,7 @@ export default async function HomePage() {
           )}
 
           <div className="mt-10 flex items-center gap-2 border-t border-ivory/20 pt-5 text-xs text-ivory/75">
-            <ShieldCheck className="h-4 w-4 text-lime shrink-0" aria-hidden="true" />
+            <ShieldCheck className="h-4 w-4 text-gold shrink-0" aria-hidden="true" />
             <p>
               No synthetic reviews or invented testimonials. Verified badges appear only after administrator confirmation.
             </p>
@@ -433,7 +436,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <div className="grid items-start gap-12 lg:grid-cols-2 lg:gap-16">
             <Reveal>
-              <p className="font-mono text-xs font-medium text-forest">
+              <p className="font-mono text-xs font-medium text-raspberry">
                 05 / Take part
               </p>
               <h2 className="mt-3 max-w-[560px] font-display text-[clamp(2rem,3.4vw,3.15rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
@@ -452,7 +455,7 @@ export default async function HomePage() {
                 </Link>
                 <Link
                   href="/contact"
-                  className="editorial-link text-sm font-semibold text-ink hover:text-forest"
+                  className="editorial-link text-sm font-semibold text-ink hover:text-raspberry"
                 >
                   Send an enquiry
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -466,7 +469,7 @@ export default async function HomePage() {
                   key={step.number}
                   className="grid grid-cols-[44px_1fr] gap-4 border-b border-line-strong/60 py-6"
                 >
-                  <span className="font-mono text-sm font-semibold text-forest tabular-nums">
+                  <span className="font-mono text-sm font-semibold text-raspberry tabular-nums">
                     {step.number}
                   </span>
                   <div>
@@ -489,7 +492,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <Reveal className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="font-mono text-xs font-medium text-forest">
+              <p className="font-mono text-xs font-medium text-raspberry">
                 Monthly promotion
               </p>
               <h2 className="mt-2 font-display text-[clamp(1.9rem,3.2vw,3rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
@@ -498,7 +501,7 @@ export default async function HomePage() {
             </div>
             <Link
               href="/advertising"
-              className="editorial-link text-sm font-semibold text-ink hover:text-forest whitespace-nowrap shrink-0"
+              className="editorial-link text-sm font-semibold text-ink hover:text-raspberry whitespace-nowrap shrink-0"
             >
               See advertising
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -513,19 +516,19 @@ export default async function HomePage() {
                   <div
                     className={
                       highlighted
-                        ? 'flex h-full flex-col border-2 border-forest bg-ivory p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-card-hover)]'
+                        ? 'flex h-full flex-col border-2 border-raspberry bg-ivory p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-card-hover)]'
                         : 'flex h-full flex-col border border-line bg-ivory p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-card-hover)]'
                     }
                   >
                     <div className="flex items-baseline justify-between gap-2">
                       <h3 className="font-display text-2xl font-semibold text-ink">{pkg.name}</h3>
                       {highlighted && (
-                        <span className="text-xs font-semibold uppercase tracking-[0.08em] text-forest">
+                        <span className="text-xs font-semibold uppercase tracking-[0.08em] text-raspberry">
                           Popular
                         </span>
                       )}
                     </div>
-                    <p className="mt-4 font-mono text-3xl font-semibold text-forest tabular-nums leading-none">
+                    <p className="mt-4 font-mono text-3xl font-semibold text-raspberry tabular-nums leading-none">
                       {formatUGX(pkg.monthly_price)}
                     </p>
                     <p className="mt-1.5 text-xs text-muted">per month · Ugandan Shillings</p>
@@ -533,7 +536,7 @@ export default async function HomePage() {
                     <ul className="mt-6 space-y-2.5 border-t border-line pt-5 text-sm text-ink">
                       {pkg.benefits.map((b) => (
                         <li key={b} className="flex items-start gap-2.5">
-                          <Check className="mt-0.5 h-4 w-4 text-forest shrink-0" aria-hidden="true" />
+                          <Check className="mt-0.5 h-4 w-4 text-raspberry shrink-0" aria-hidden="true" />
                           <span>{b}</span>
                         </li>
                       ))}
@@ -563,7 +566,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <div className="grid items-start gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
             <Reveal>
-              <p className="font-mono text-xs font-medium text-forest">
+              <p className="font-mono text-xs font-medium text-raspberry">
                 06 / Kabale is the starting point
               </p>
               <h2 className="mt-3 font-display text-[clamp(2rem,3.4vw,3.1rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
@@ -582,7 +585,7 @@ export default async function HomePage() {
               {contact.phone && (
                 <div className="flex items-center justify-between gap-4 border-b border-line py-4 text-sm">
                   <span className="text-muted">Call</span>
-                  <a href={`tel:${contact.phone}`} className="editorial-link font-mono font-bold text-forest tabular-nums">
+                  <a href={`tel:${contact.phone}`} className="editorial-link font-mono font-bold text-raspberry tabular-nums">
                     {contact.phone}
                   </a>
                 </div>
@@ -594,7 +597,7 @@ export default async function HomePage() {
                     href={waLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="editorial-link font-bold text-forest"
+                    className="editorial-link font-bold text-raspberry"
                   >
                     Start a chat
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -611,7 +614,7 @@ export default async function HomePage() {
                 </Link>
                 <Link
                   href="/ask-kigezi"
-                  className="editorial-link text-sm font-semibold text-ink hover:text-forest"
+                  className="editorial-link text-sm font-semibold text-ink hover:text-raspberry"
                 >
                   Open Kigezi AI
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -71,9 +71,9 @@ export default async function MarketplacePage({
     <div>
       <DemoBanner source={productsData.source} />
 
-      {/* 1. Signature Durable .x-marketplace-opening: vertical forest rail + bottom-aligned photo */}
-      <section className="grid grid-cols-[46px_minmax(0,1fr)] bg-forest-deep text-ivory sm:grid-cols-[76px_minmax(0,1fr)] lg:min-h-[600px]">
-        <div className="flex items-center justify-center border-r border-ivory/15 bg-forest-deep py-8">
+      {/* 1. Signature Durable .x-marketplace-opening: vertical charcoal rail + bottom-aligned photo */}
+      <section className="grid grid-cols-[46px_minmax(0,1fr)] bg-ink text-ivory sm:grid-cols-[76px_minmax(0,1fr)] lg:min-h-[600px]">
+        <div className="flex items-center justify-center border-r border-ivory/15 bg-ink py-8">
           <h1
             className="font-display text-xl font-semibold uppercase tracking-[0.14em] text-ivory/90 sm:text-3xl"
             style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
@@ -93,7 +93,7 @@ export default async function MarketplacePage({
           </div>
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-forest-deep/92 via-forest-deep/52 to-forest-deep/20"
+            className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/52 to-black/20"
           />
 
           <div className="relative z-10 mx-auto w-full max-w-[1160px] px-5 pt-24 pb-10 sm:px-8 lg:px-12 lg:pb-14">
@@ -146,7 +146,7 @@ export default async function MarketplacePage({
               </h2>
               <Link
                 href="/marketplace"
-                className="editorial-link text-xs font-semibold text-forest shrink-0"
+                className="editorial-link text-xs font-semibold text-raspberry shrink-0"
               >
                 Show all ({totalAvailable})
               </Link>
@@ -163,8 +163,8 @@ export default async function MarketplacePage({
                   href={`/marketplace?category=${encodeURIComponent(cat.slug)}#marketplace-produce`}
                   className={
                     isSelected
-                      ? 'flex w-[220px] shrink-0 snap-start flex-col justify-between bg-forest p-5 text-ivory transition-transform duration-200 hover:-translate-y-1 sm:w-[240px]'
-                      : 'flex w-[220px] shrink-0 snap-start flex-col justify-between border border-line bg-stone p-5 text-ink transition-all duration-200 hover:-translate-y-1 hover:border-forest/50 sm:w-[240px]'
+                      ? 'flex w-[220px] shrink-0 snap-start flex-col justify-between bg-ink p-5 text-ivory transition-transform duration-200 hover:-translate-y-1 sm:w-[240px]'
+                      : 'flex w-[220px] shrink-0 snap-start flex-col justify-between border border-line bg-stone p-5 text-ink transition-all duration-200 hover:-translate-y-1 hover:border-raspberry/50 sm:w-[240px]'
                   }
                 >
                   <p className={isSelected ? 'font-mono text-xs text-ivory/75 tabular-nums' : 'font-mono text-xs text-muted tabular-nums'}>
@@ -198,7 +198,7 @@ export default async function MarketplacePage({
       <section className="bg-cream py-16 lg:py-24">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <Reveal className="max-w-xl">
-            <p className="font-mono text-xs font-medium text-forest">
+            <p className="font-mono text-xs font-medium text-raspberry">
               02 / Useful details
             </p>
             <h2 className="mt-2 font-display text-[clamp(1.85rem,3vw,2.75rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
@@ -208,7 +208,7 @@ export default async function MarketplacePage({
           <div className="mt-10 grid gap-4 md:grid-cols-2">
             <Reveal className="flex flex-col justify-between bg-ivory p-8 sm:p-10">
               <div>
-                <p className="font-mono text-xs text-forest">For farmers &amp; suppliers</p>
+                <p className="font-mono text-xs text-raspberry">For farmers &amp; suppliers</p>
                 <h3 className="mt-3 font-display text-2xl font-medium text-ink sm:text-3xl">
                   Put your available stock in view
                 </h3>
@@ -218,14 +218,14 @@ export default async function MarketplacePage({
               </div>
               <Link
                 href="/dashboard/seller"
-                className="editorial-link self-start mt-7 text-sm font-semibold text-forest"
+                className="editorial-link self-start mt-7 text-sm font-semibold text-raspberry"
               >
                 Open seller studio
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </Reveal>
 
-            <Reveal delay={0.08} className="flex flex-col justify-between bg-forest p-8 text-ivory sm:p-10">
+            <Reveal delay={0.08} className="flex flex-col justify-between bg-ink p-8 text-ivory sm:p-10">
               <div>
                 <p className="font-mono text-xs text-gold">For buyers &amp; hospitality</p>
                 <h3 className="mt-3 font-display text-2xl font-medium text-ivory sm:text-3xl">
@@ -252,7 +252,7 @@ export default async function MarketplacePage({
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <div className="grid items-start gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
             <Reveal>
-              <p className="font-mono text-xs font-medium text-forest">
+              <p className="font-mono text-xs font-medium text-raspberry">
                 03 / How buying works
               </p>
               <h2 className="mt-3 font-display text-[clamp(1.85rem,3vw,2.75rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
@@ -265,7 +265,7 @@ export default async function MarketplacePage({
                   key={step.number}
                   className="grid grid-cols-[44px_1fr] gap-4 border-b border-line py-6"
                 >
-                  <span className="font-mono text-sm font-semibold text-forest tabular-nums">
+                  <span className="font-mono text-sm font-semibold text-raspberry tabular-nums">
                     {step.number}
                   </span>
                   <div>

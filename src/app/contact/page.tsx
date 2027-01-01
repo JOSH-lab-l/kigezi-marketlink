@@ -42,7 +42,7 @@ export default function ContactPage() {
       <section className="border-b border-line bg-cream py-14 lg:py-16">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-forest">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-raspberry">
               Contact
             </p>
             <h1 className="mt-3 font-display text-[clamp(2.25rem,4vw,3.5rem)] font-medium leading-[1.08] tracking-[-0.035em] text-ink">
@@ -66,7 +66,7 @@ export default function ContactPage() {
               <div className="border-t border-line">
                 <div className="flex items-start justify-between gap-4 border-b border-line py-4">
                   <span className="flex items-center gap-2 text-muted shrink-0">
-                    <MapPin className="h-4 w-4 text-forest" aria-hidden="true" />
+                    <MapPin className="h-4 w-4 text-raspberry" aria-hidden="true" />
                     Location
                   </span>
                   <span className="text-right font-semibold text-ink">{contact.address}</span>
@@ -74,13 +74,13 @@ export default function ContactPage() {
 
                 <div className="flex items-start justify-between gap-4 border-b border-line py-4">
                   <span className="flex items-center gap-2 text-muted shrink-0">
-                    <Phone className="h-4 w-4 text-forest" aria-hidden="true" />
+                    <Phone className="h-4 w-4 text-raspberry" aria-hidden="true" />
                     Phone
                   </span>
                   {contact.phone ? (
                     <a
                       href={`tel:${contact.phone}`}
-                      className="editorial-link text-right font-mono font-bold text-forest tabular-nums"
+                      className="editorial-link text-right font-mono font-bold text-raspberry tabular-nums"
                     >
                       {contact.phone}
                     </a>
@@ -93,13 +93,13 @@ export default function ContactPage() {
 
                 <div className="flex items-start justify-between gap-4 border-b border-line py-4">
                   <span className="flex items-center gap-2 text-muted shrink-0">
-                    <Mail className="h-4 w-4 text-forest" aria-hidden="true" />
+                    <Mail className="h-4 w-4 text-raspberry" aria-hidden="true" />
                     Email
                   </span>
                   {contact.email ? (
                     <a
                       href={`mailto:${contact.email}`}
-                      className="editorial-link text-right font-semibold text-forest break-all"
+                      className="editorial-link text-right font-semibold text-raspberry break-all"
                     >
                       {contact.email}
                     </a>
@@ -138,7 +138,7 @@ export default function ContactPage() {
               </dl>
               <Link
                 href="/about"
-                className="editorial-link mt-3 text-xs font-semibold text-forest"
+                className="editorial-link mt-3 text-xs font-semibold text-raspberry"
               >
                 Learn more about Kigezi MarketLink
               </Link>

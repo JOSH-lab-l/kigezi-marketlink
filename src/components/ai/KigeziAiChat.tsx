@@ -116,7 +116,7 @@ export function KigeziAiChat() {
             alt="Kigezi AI friendly green sprout mascot holding a harvest basket"
             className="mx-auto h-44 w-44 rounded-xl object-cover"
           />
-          <h2 className="mt-4 font-display text-xl font-bold text-forest">Kigezi AI</h2>
+          <h2 className="mt-4 font-display text-xl font-bold text-raspberry">Kigezi AI</h2>
           <p className="mt-1.5 text-sm leading-relaxed text-muted">
             Powered by Google Gemini and grounded directly in Kigezi MarketLink listings. Never invents prices or sellers.
           </p>
@@ -131,7 +131,7 @@ export function KigeziAiChat() {
                 type="button"
                 onClick={() => sendQuestion(q)}
                 disabled={loading}
-                className="rounded-lg border border-line bg-white px-3.5 py-2.5 text-left text-sm text-ink transition-colors hover:border-forest hover:bg-cream/60 disabled:opacity-50"
+                className="rounded-lg border border-line bg-white px-3.5 py-2.5 text-left text-sm text-ink transition-colors hover:border-raspberry hover:bg-cream/60 disabled:opacity-50"
               >
                 {q}
               </button>
@@ -154,7 +154,7 @@ export function KigeziAiChat() {
                 <div
                   className={
                     msg.role === 'user'
-                      ? 'max-w-[85%] rounded-xl bg-forest px-4 py-3 text-sm leading-relaxed text-white'
+                      ? 'max-w-[85%] rounded-xl bg-raspberry px-4 py-3 text-sm leading-relaxed text-white'
                       : 'max-w-[92%] space-y-3 rounded-xl border border-line bg-cream/40 px-4 py-3 text-sm leading-relaxed text-ink'
                   }
                 >
@@ -170,10 +170,10 @@ export function KigeziAiChat() {
                           <Link
                             key={p.id}
                             href={`/products/${p.slug}`}
-                            className="rounded-lg border border-line bg-white p-3 transition-colors hover:border-forest"
+                            className="rounded-lg border border-line bg-white p-3 transition-colors hover:border-raspberry"
                           >
                             <p className="font-semibold text-ink line-clamp-1">{p.name}</p>
-                            <p className="mt-0.5 font-mono text-xs text-forest tabular-nums">
+                            <p className="mt-0.5 font-mono text-xs text-raspberry tabular-nums">
                               {formatUGX(p.price)} / {p.unit}
                             </p>
                             <p className="mt-0.5 text-xs text-muted">
@@ -193,7 +193,7 @@ export function KigeziAiChat() {
                           <Link
                             key={b.id}
                             href={`/businesses/${b.slug}`}
-                            className="rounded-lg border border-line bg-white p-3 transition-colors hover:border-forest"
+                            className="rounded-lg border border-line bg-white p-3 transition-colors hover:border-raspberry"
                           >
                             <p className="font-semibold text-ink line-clamp-1">{b.name}</p>
                             <p className="mt-0.5 text-xs text-muted">
@@ -232,12 +232,12 @@ export function KigeziAiChat() {
             placeholder="Ask about produce, bulk quantities, or businesses in Kabale..."
             aria-label="Ask Kigezi AI a question"
             maxLength={500}
-            className="h-11 flex-1 rounded-lg border border-line bg-white px-4 text-sm text-ink placeholder:text-muted focus:border-forest focus:outline-none"
+            className="h-11 flex-1 rounded-lg border border-line bg-white px-4 text-sm text-ink placeholder:text-muted focus:border-raspberry focus:outline-none"
           />
           <button
             type="submit"
             disabled={loading || input.trim().length < 2}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-forest px-5 text-sm font-semibold text-white transition-colors hover:bg-forest-deep disabled:opacity-50"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-raspberry px-5 text-sm font-semibold text-white transition-colors hover:bg-ink disabled:opacity-50"
           >
             <Send className="h-4 w-4" />
             Ask

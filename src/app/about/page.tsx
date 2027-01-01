@@ -35,7 +35,7 @@ export default function AboutPage() {
   return (
     <div>
       {/* Full-bleed Durable-inspired opening */}
-      <section className="relative overflow-hidden bg-forest-deep text-ivory">
+      <section className="relative overflow-hidden bg-ink text-ivory">
         <div className="absolute inset-0">
           <SafeImage
             src="/images/hero-kigezi-highlands.jpg"
@@ -46,7 +46,7 @@ export default function AboutPage() {
         </div>
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-forest-deep/92 via-forest-deep/75 to-forest-deep/35"
+          className="absolute inset-0 bg-gradient-to-r from-black/92 via-black/75 to-black/35"
         />
         <div className="relative z-10 mx-auto max-w-[1440px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
           <div className="max-w-3xl">
@@ -81,7 +81,7 @@ export default function AboutPage() {
       <div className="mx-auto max-w-[1440px] space-y-20 px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <section className="grid items-center gap-12 lg:grid-cols-12">
           <Reveal className="lg:col-span-6 space-y-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-forest">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-raspberry">
               Why We Exist
             </p>
             <h2 className="font-display text-[clamp(1.9rem,3.2vw,3rem)] font-medium leading-[1.1] tracking-[-0.03em] text-ink">
@@ -114,7 +114,7 @@ export default function AboutPage() {
 
         <section className="border-t border-line pt-16">
           <Reveal className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-forest">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-raspberry">
               Our Platform
             </p>
             <h2 className="mt-2 font-display text-[clamp(1.9rem,3.2vw,3rem)] font-medium leading-[1.1] tracking-[-0.03em] text-ink">
@@ -124,7 +124,7 @@ export default function AboutPage() {
 
           <div className="mt-10 grid border-t border-line md:grid-cols-3">
             <Reveal className="py-8 md:pr-8 md:border-r md:border-line">
-              <h3 className="font-display text-2xl font-medium text-forest">
+              <h3 className="font-display text-2xl font-medium text-raspberry">
                 Farmers &amp; Suppliers
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-muted">
@@ -132,7 +132,7 @@ export default function AboutPage() {
               </p>
             </Reveal>
             <Reveal delay={0.06} className="border-t border-line py-8 md:border-t-0 md:px-8 md:border-r md:border-line">
-              <h3 className="font-display text-2xl font-medium text-forest">
+              <h3 className="font-display text-2xl font-medium text-raspberry">
                 Buyers &amp; Hospitality
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-muted">
@@ -140,7 +140,7 @@ export default function AboutPage() {
               </p>
             </Reveal>
             <Reveal delay={0.12} className="border-t border-line py-8 md:border-t-0 md:pl-8">
-              <h3 className="font-display text-2xl font-medium text-forest">
+              <h3 className="font-display text-2xl font-medium text-raspberry">
                 Local Enterprises
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-muted">
@@ -152,7 +152,7 @@ export default function AboutPage() {
 
         <section className="grid gap-10 bg-cream p-8 sm:p-12 lg:grid-cols-12 lg:items-center">
           <Reveal className="lg:col-span-7 space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-forest">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-raspberry">
               Regional Vision
             </p>
             <h2 className="font-display text-3xl font-medium tracking-[-0.03em] text-ink sm:text-4xl">
@@ -163,19 +163,19 @@ export default function AboutPage() {
             </p>
             <ul className="grid gap-2.5 pt-2 text-sm text-ink sm:grid-cols-2">
               <li className="flex items-center gap-2">
-                <Check className="h-4 w-4 text-forest shrink-0" aria-hidden="true" />
+                <Check className="h-4 w-4 text-raspberry shrink-0" aria-hidden="true" />
                 <span>Human moderation before listings go public</span>
               </li>
               <li className="flex items-center gap-2">
-                <Check className="h-4 w-4 text-forest shrink-0" aria-hidden="true" />
+                <Check className="h-4 w-4 text-raspberry shrink-0" aria-hidden="true" />
                 <span>Grounded AI that never invents prices or sellers</span>
               </li>
               <li className="flex items-center gap-2">
-                <Check className="h-4 w-4 text-forest shrink-0" aria-hidden="true" />
+                <Check className="h-4 w-4 text-raspberry shrink-0" aria-hidden="true" />
                 <span>Runyankore-Rukiga language architecture ready</span>
               </li>
               <li className="flex items-center gap-2">
-                <Check className="h-4 w-4 text-forest shrink-0" aria-hidden="true" />
+                <Check className="h-4 w-4 text-raspberry shrink-0" aria-hidden="true" />
                 <span>Atomic stock checks on purchase requests</span>
               </li>
             </ul>
@@ -188,7 +188,7 @@ export default function AboutPage() {
               <ul className="mt-4 divide-y divide-line text-sm">
                 {DISTRICTS.map((district) => (
                   <li key={district} className="flex items-center gap-2.5 py-2.5 text-ink">
-                    <MapPin className="h-3.5 w-3.5 text-forest shrink-0" aria-hidden="true" />
+                    <MapPin className="h-3.5 w-3.5 text-raspberry shrink-0" aria-hidden="true" />
                     <span>{district}</span>
                   </li>
                 ))}
@@ -210,28 +210,28 @@ export default function AboutPage() {
           <dl className="divide-y divide-line text-sm">
             <div className="flex items-center justify-between gap-4 py-3">
               <dt className="text-ink">Supabase PostgreSQL &amp; Auth</dt>
-              <dd className={supaReady ? 'font-semibold text-forest' : 'text-muted'}>
+              <dd className={supaReady ? 'font-semibold text-raspberry' : 'text-muted'}>
                 {supaReady ? 'Configured' : 'Awaiting NEXT_PUBLIC_SUPABASE_URL & ANON_KEY'}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-4 py-3">
               <dt className="text-ink">Supabase Admin Key</dt>
-              <dd className={supaAdminReady ? 'font-semibold text-forest' : 'text-muted'}>
+              <dd className={supaAdminReady ? 'font-semibold text-raspberry' : 'text-muted'}>
                 {supaAdminReady ? 'Configured' : 'Awaiting SUPABASE_SERVICE_ROLE_KEY'}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-4 py-3">
               <dt className="text-ink">Google Gemini (Kigezi AI)</dt>
-              <dd className={geminiReady ? 'font-semibold text-forest' : 'text-muted'}>
+              <dd className={geminiReady ? 'font-semibold text-raspberry' : 'text-muted'}>
                 {geminiReady ? 'Configured' : 'Awaiting GEMINI_API_KEY'}
               </dd>
             </div>
           </dl>
           <p className="text-xs text-muted">
             Migration, RLS, storage, and deployment documentation lives in{' '}
-            <code className="bg-ivory px-1.5 py-0.5 font-mono text-forest">README.md</code>{' '}
+            <code className="bg-ivory px-1.5 py-0.5 font-mono text-raspberry">README.md</code>{' '}
             and{' '}
-            <code className="bg-ivory px-1.5 py-0.5 font-mono text-forest">
+            <code className="bg-ivory px-1.5 py-0.5 font-mono text-raspberry">
               supabase/migrations/
             </code>
             .
@@ -239,7 +239,7 @@ export default function AboutPage() {
         </section>
 
         <Reveal>
-          <div className="bg-forest bg-forest-mesh px-8 py-14 text-center text-ivory sm:px-14">
+          <div className="bg-ink bg-editorial-mesh px-8 py-14 text-center text-ivory sm:px-14">
             <h2 className="mx-auto max-w-xl font-display text-3xl font-medium tracking-[-0.03em] sm:text-4xl">
               Join Kigezi&apos;s growing digital marketplace
             </h2>

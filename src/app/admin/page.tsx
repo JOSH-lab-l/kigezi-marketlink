@@ -27,7 +27,7 @@ export default async function AdminPage() {
           </p>
           <Link
             href="/about#setup"
-            className="mt-5 inline-flex h-10 items-center rounded-lg bg-forest px-5 text-sm font-semibold text-white"
+            className="mt-5 inline-flex h-10 items-center rounded-lg bg-raspberry px-5 text-sm font-semibold text-white"
           >
             View configuration status
           </Link>
@@ -54,7 +54,7 @@ export default async function AdminPage() {
         </p>
         <Link
           href="/dashboard"
-          className="mt-6 inline-flex h-10 items-center rounded-lg bg-forest px-5 text-sm font-semibold text-white"
+          className="mt-6 inline-flex h-10 items-center rounded-lg bg-raspberry px-5 text-sm font-semibold text-white"
         >
           Return to Dashboard
         </Link>
@@ -106,19 +106,19 @@ export default async function AdminPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-line bg-white p-5">
           <p className="text-xs text-muted">Registered Users</p>
-          <p className="mt-1 font-mono text-2xl font-semibold text-forest tabular-nums">{totalUsers}</p>
+          <p className="mt-1 font-mono text-2xl font-semibold text-raspberry tabular-nums">{totalUsers}</p>
         </div>
         <div className="rounded-xl border border-line bg-white p-5">
           <p className="text-xs text-muted">Listed Products</p>
-          <p className="mt-1 font-mono text-2xl font-semibold text-forest tabular-nums">{products.length}</p>
+          <p className="mt-1 font-mono text-2xl font-semibold text-raspberry tabular-nums">{products.length}</p>
         </div>
         <div className="rounded-xl border border-line bg-white p-5">
           <p className="text-xs text-muted">Total Orders</p>
-          <p className="mt-1 font-mono text-2xl font-semibold text-forest tabular-nums">{totalOrders}</p>
+          <p className="mt-1 font-mono text-2xl font-semibold text-raspberry tabular-nums">{totalOrders}</p>
         </div>
         <div className="rounded-xl border border-line bg-white p-5">
           <p className="text-xs text-muted">Ad Campaigns</p>
-          <p className="mt-1 font-mono text-2xl font-semibold text-forest tabular-nums">{campaigns.length}</p>
+          <p className="mt-1 font-mono text-2xl font-semibold text-raspberry tabular-nums">{campaigns.length}</p>
         </div>
       </div>
 

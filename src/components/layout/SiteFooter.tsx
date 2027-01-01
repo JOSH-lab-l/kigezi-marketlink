@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { getPublicContactConfig } from '@/lib/supabase/config';
 import { BrandLogo } from '@/components/layout/BrandLogo';
 import { buttonClasses } from '@/components/ui/Button';
@@ -9,7 +9,7 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-forest-deep text-ivory">
+    <footer className="bg-ink text-ivory">
       <div className="mx-auto max-w-[1440px] px-4 pt-16 pb-8 sm:px-6 lg:px-8">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr] lg:gap-12">
           <div className="space-y-4 sm:col-span-2 lg:col-span-1">
@@ -20,25 +20,25 @@ export function SiteFooter() {
             >
               <BrandLogo tone="light" size="footer" />
             </Link>
-            <p className="max-w-[340px] text-sm leading-relaxed text-ivory/75">
+            <p className="max-w-[340px] text-sm leading-relaxed text-white/70">
               Connecting Kigezi businesses to customers through AI. Starting in Kabale, with the wider region in mind.
             </p>
             <div className="pt-1">
               <Link
                 href="/contact"
-                className={buttonClasses({ variant: 'gold', size: 'md' })}
+                className={buttonClasses({ variant: 'primary', size: 'md' })}
               >
-                Send us an enquiry
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <span>Send us an enquiry</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
           </div>
 
           <div>
-            <h2 className="font-display text-[15px] font-semibold tracking-normal text-ivory">
+            <h2 className="font-display text-[15px] font-semibold tracking-normal text-white">
               Explore
             </h2>
-            <nav aria-label="Footer navigation" className="mt-4 flex flex-col items-start gap-2 text-sm text-ivory/80">
+            <nav aria-label="Footer navigation" className="mt-4 flex flex-col items-start gap-2 text-sm text-white/75">
               <Link href="/marketplace" className="editorial-link hover:text-gold">
                 Marketplace
               </Link>
@@ -58,10 +58,10 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h2 className="font-display text-[15px] font-semibold tracking-normal text-ivory">
+            <h2 className="font-display text-[15px] font-semibold tracking-normal text-white">
               Get in touch
             </h2>
-            <div className="mt-4 flex flex-col items-start gap-2.5 text-sm text-ivory/80">
+            <div className="mt-4 flex flex-col items-start gap-2.5 text-sm text-white/75">
               <p>{contact.address}</p>
               {contact.phone ? (
                 <a href={`tel:${contact.phone}`} className="editorial-link tabular-nums hover:text-gold">
@@ -77,11 +77,11 @@ export function SiteFooter() {
                   {contact.email}
                 </a>
               )}
-              <div className="mt-2 flex flex-wrap gap-4 pt-2 text-xs text-ivory/65">
-                <Link href="/privacy" className="editorial-link hover:text-ivory">
+              <div className="mt-2 flex flex-wrap gap-4 pt-2 text-xs text-white/60">
+                <Link href="/privacy" className="editorial-link hover:text-white">
                   Privacy policy
                 </Link>
-                <Link href="/terms" className="editorial-link hover:text-ivory">
+                <Link href="/terms" className="editorial-link hover:text-white">
                   Terms of use
                 </Link>
               </div>
@@ -89,7 +89,7 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col items-start justify-between gap-3 border-t border-ivory/20 pt-5 text-xs text-ivory/65 sm:flex-row sm:items-center">
+        <div className="mt-16 flex flex-col items-start justify-between gap-3 border-t border-white/15 pt-5 text-xs text-white/60 sm:flex-row sm:items-center">
           <p>© {year} Kigezi MarketLink. Local connections. Wider possibilities.</p>
           <p>Currency: UGX · English (Runyankore-Rukiga ready)</p>
         </div>

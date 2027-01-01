@@ -57,11 +57,11 @@ export default async function ProductDetailPage({
 
       <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
-          <Link href="/" className="editorial-link hover:text-forest">
+          <Link href="/" className="editorial-link hover:text-raspberry">
             Home
           </Link>
           <ChevronRight className="h-3.5 w-3.5 text-line-strong" aria-hidden="true" />
-          <Link href="/marketplace" className="editorial-link hover:text-forest">
+          <Link href="/marketplace" className="editorial-link hover:text-raspberry">
             Marketplace
           </Link>
           {product.category && (
@@ -69,7 +69,7 @@ export default async function ProductDetailPage({
               <ChevronRight className="h-3.5 w-3.5 text-line-strong" aria-hidden="true" />
               <Link
                 href={`/marketplace?category=${encodeURIComponent(product.category.slug)}`}
-                className="editorial-link hover:text-forest"
+                className="editorial-link hover:text-raspberry"
               >
                 {product.category.name}
               </Link>
@@ -83,13 +83,13 @@ export default async function ProductDetailPage({
 
         {/* Mobile-first header */}
         <div className="mt-5 lg:hidden">
-          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-forest">
+          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-raspberry">
             {product.category?.name || 'Produce'} · {locationText}
           </p>
           <h1 className="mt-1.5 font-display text-3xl font-medium leading-tight tracking-[-0.03em] text-ink">
             {product.name}
           </h1>
-          <p className="mt-2 font-mono text-2xl font-semibold text-forest tabular-nums">
+          <p className="mt-2 font-mono text-2xl font-semibold text-raspberry tabular-nums">
             {formatUGX(product.price)}
             <span className="font-sans text-sm font-normal text-muted"> / {product.unit}</span>
           </p>
@@ -101,7 +101,7 @@ export default async function ProductDetailPage({
 
             <Reveal className="space-y-6 border-t border-line pt-7">
               <div className="hidden lg:block">
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-forest">
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-raspberry">
                   {product.category?.name || 'Produce'} · {locationText}
                   {product.is_demo ? ' · Demo listing' : ''}
                 </p>
@@ -123,7 +123,7 @@ export default async function ProductDetailPage({
               <dl className="grid border-y border-line sm:grid-cols-3 text-sm">
                 <div className="py-5 sm:pr-6 sm:border-r sm:border-line">
                   <dt className="flex items-center gap-1.5 text-xs text-muted">
-                    <Tag className="h-3.5 w-3.5 text-forest" aria-hidden="true" />
+                    <Tag className="h-3.5 w-3.5 text-raspberry" aria-hidden="true" />
                     Unit &amp; Min. Order
                   </dt>
                   <dd className="mt-1.5 font-display text-lg font-semibold text-ink tabular-nums">
@@ -132,7 +132,7 @@ export default async function ProductDetailPage({
                 </div>
                 <div className="border-t border-line py-5 sm:border-t-0 sm:px-6 sm:border-r sm:border-line">
                   <dt className="flex items-center gap-1.5 text-xs text-muted">
-                    <MapPin className="h-3.5 w-3.5 text-forest" aria-hidden="true" />
+                    <MapPin className="h-3.5 w-3.5 text-raspberry" aria-hidden="true" />
                     Source Location
                   </dt>
                   <dd className="mt-1.5 font-display text-lg font-semibold text-ink">
@@ -141,7 +141,7 @@ export default async function ProductDetailPage({
                 </div>
                 <div className="border-t border-line py-5 sm:border-t-0 sm:pl-6">
                   <dt className="flex items-center gap-1.5 text-xs text-muted">
-                    <Calendar className="h-3.5 w-3.5 text-forest" aria-hidden="true" />
+                    <Calendar className="h-3.5 w-3.5 text-raspberry" aria-hidden="true" />
                     Last Updated
                   </dt>
                   <dd className="mt-1.5 font-display text-lg font-semibold text-ink">
@@ -159,7 +159,7 @@ export default async function ProductDetailPage({
                     <p className="mt-1 flex items-center gap-1.5 font-display text-xl font-semibold text-ink">
                       {product.seller?.full_name || 'Local Seller'}
                       {product.seller?.seller_verification_status === 'verified' && (
-                        <ShieldCheck className="h-4 w-4 text-forest shrink-0" aria-hidden="true" />
+                        <ShieldCheck className="h-4 w-4 text-raspberry shrink-0" aria-hidden="true" />
                       )}
                     </p>
                     <p className="mt-0.5 text-xs text-muted">
@@ -174,7 +174,7 @@ export default async function ProductDetailPage({
                   </div>
                   <Link
                     href="/businesses"
-                    className="editorial-link text-xs font-semibold text-forest whitespace-nowrap shrink-0"
+                    className="editorial-link text-xs font-semibold text-raspberry whitespace-nowrap shrink-0"
                   >
                     Browse local directory
                   </Link>
@@ -207,7 +207,7 @@ export default async function ProductDetailPage({
               </div>
               <Link
                 href="/marketplace"
-                className="editorial-link text-sm font-semibold text-ink hover:text-forest whitespace-nowrap shrink-0"
+                className="editorial-link text-sm font-semibold text-ink hover:text-raspberry whitespace-nowrap shrink-0"
               >
                 View all
               </Link>

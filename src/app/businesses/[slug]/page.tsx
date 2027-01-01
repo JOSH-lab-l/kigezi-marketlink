@@ -75,11 +75,11 @@ export default async function BusinessDetailPage({
 
       <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
-          <Link href="/" className="editorial-link hover:text-forest">
+          <Link href="/" className="editorial-link hover:text-raspberry">
             Home
           </Link>
           <ChevronRight className="h-3.5 w-3.5 text-line-strong" aria-hidden="true" />
-          <Link href="/businesses" className="editorial-link hover:text-forest">
+          <Link href="/businesses" className="editorial-link hover:text-raspberry">
             Business Directory
           </Link>
           <ChevronRight className="h-3.5 w-3.5 text-line-strong" aria-hidden="true" />
@@ -91,13 +91,13 @@ export default async function BusinessDetailPage({
         <div className="mt-6 overflow-hidden border border-line bg-white">
           <div className="relative aspect-[16/6] min-h-[220px] w-full overflow-hidden bg-stone">
             <SafeImage src={coverUrl} alt={business.name} priority />
-            <div className="absolute inset-0 bg-gradient-to-t from-forest-deep/65 via-forest-deep/15 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
           </div>
 
           <div className="px-6 pb-8 pt-6 sm:px-8">
             <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
               <div className="flex items-end gap-5">
-                <div className="-mt-14 flex h-20 w-20 shrink-0 items-center justify-center border-4 border-white bg-forest text-ivory sm:h-24 sm:w-24">
+                <div className="-mt-14 flex h-20 w-20 shrink-0 items-center justify-center border-4 border-white bg-ink text-ivory sm:h-24 sm:w-24">
                   {initials ? (
                     <span className="font-display text-2xl font-bold tracking-tight">
                       {initials}
@@ -107,7 +107,7 @@ export default async function BusinessDetailPage({
                   )}
                 </div>
                 <div className="min-w-0 pt-1">
-                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-forest">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-raspberry">
                     {BUSINESS_CATEGORY_LABELS[business.category]} · {locationText}
                     {business.is_demo ? ' · Demo listing' : ''}
                   </p>
@@ -115,7 +115,7 @@ export default async function BusinessDetailPage({
                     <span>{business.name}</span>
                     {business.verification_status === 'verified' && (
                       <ShieldCheck
-                        className="h-5 w-5 text-forest shrink-0"
+                        className="h-5 w-5 text-raspberry shrink-0"
                         aria-label="Verified business"
                       />
                     )}
@@ -180,13 +180,13 @@ export default async function BusinessDetailPage({
               <dl className="mt-4 divide-y divide-line text-sm">
                 <div className="flex items-start justify-between gap-4 py-3.5">
                   <dt className="flex items-center gap-2 text-muted shrink-0">
-                    <ShieldCheck className="h-4 w-4 text-forest" aria-hidden="true" />
+                    <ShieldCheck className="h-4 w-4 text-raspberry" aria-hidden="true" />
                     Status
                   </dt>
                   <dd
                     className={
                       business.verification_status === 'verified'
-                        ? 'text-right font-semibold text-forest'
+                        ? 'text-right font-semibold text-raspberry'
                         : 'text-right font-medium text-muted'
                     }
                   >
@@ -200,7 +200,7 @@ export default async function BusinessDetailPage({
 
                 <div className="flex items-start justify-between gap-4 py-3.5">
                   <dt className="flex items-center gap-2 text-muted shrink-0">
-                    <MapPin className="h-4 w-4 text-forest" aria-hidden="true" />
+                    <MapPin className="h-4 w-4 text-raspberry" aria-hidden="true" />
                     Location
                   </dt>
                   <dd className="text-right font-medium text-ink">
@@ -212,7 +212,7 @@ export default async function BusinessDetailPage({
                 {business.operating_hours && (
                   <div className="flex items-start justify-between gap-4 py-3.5">
                     <dt className="flex items-center gap-2 text-muted shrink-0">
-                      <Clock className="h-4 w-4 text-forest" aria-hidden="true" />
+                      <Clock className="h-4 w-4 text-raspberry" aria-hidden="true" />
                       Hours
                     </dt>
                     <dd className="text-right font-medium text-ink">
@@ -224,10 +224,10 @@ export default async function BusinessDetailPage({
                 {business.phone && (
                   <div className="flex items-start justify-between gap-4 py-3.5">
                     <dt className="flex items-center gap-2 text-muted shrink-0">
-                      <Phone className="h-4 w-4 text-forest" aria-hidden="true" />
+                      <Phone className="h-4 w-4 text-raspberry" aria-hidden="true" />
                       Phone
                     </dt>
-                    <dd className="text-right font-mono font-medium text-forest tabular-nums">
+                    <dd className="text-right font-mono font-medium text-raspberry tabular-nums">
                       <a href={`tel:${business.phone}`} className="editorial-link">
                         {business.phone}
                       </a>
@@ -238,10 +238,10 @@ export default async function BusinessDetailPage({
                 {business.email && (
                   <div className="flex items-start justify-between gap-4 py-3.5">
                     <dt className="flex items-center gap-2 text-muted shrink-0">
-                      <Mail className="h-4 w-4 text-forest" aria-hidden="true" />
+                      <Mail className="h-4 w-4 text-raspberry" aria-hidden="true" />
                       Email
                     </dt>
-                    <dd className="text-right font-medium text-forest break-all">
+                    <dd className="text-right font-medium text-raspberry break-all">
                       <a href={`mailto:${business.email}`} className="hover:underline">
                         {business.email}
                       </a>
@@ -272,7 +272,7 @@ export default async function BusinessDetailPage({
               </div>
               <Link
                 href="/marketplace"
-                className="editorial-link text-sm font-semibold text-ink hover:text-forest whitespace-nowrap shrink-0"
+                className="editorial-link text-sm font-semibold text-ink hover:text-raspberry whitespace-nowrap shrink-0"
               >
                 Full marketplace
               </Link>
@@ -300,7 +300,7 @@ export default async function BusinessDetailPage({
               </div>
               <Link
                 href="/businesses"
-                className="editorial-link text-sm font-semibold text-ink hover:text-forest whitespace-nowrap shrink-0"
+                className="editorial-link text-sm font-semibold text-ink hover:text-raspberry whitespace-nowrap shrink-0"
               >
                 Open directory
               </Link>

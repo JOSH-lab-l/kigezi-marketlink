@@ -62,22 +62,22 @@ export default async function DashboardOverviewPage() {
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="rounded-xl border border-line bg-white p-5">
             <p className="text-xs text-muted">Purchase Requests</p>
-            <p className="mt-1 font-mono text-2xl font-semibold text-forest tabular-nums">{orders.length}</p>
+            <p className="mt-1 font-mono text-2xl font-semibold text-raspberry tabular-nums">{orders.length}</p>
           </div>
           <div className="rounded-xl border border-line bg-white p-5">
             <p className="text-xs text-muted">Active Enquiries</p>
-            <p className="mt-1 font-mono text-2xl font-semibold text-forest tabular-nums">{enquiries.length}</p>
+            <p className="mt-1 font-mono text-2xl font-semibold text-raspberry tabular-nums">{enquiries.length}</p>
           </div>
           <div className="rounded-xl border border-line bg-white p-5">
             <p className="text-xs text-muted">Saved Favourites</p>
-            <p className="mt-1 font-mono text-2xl font-semibold text-forest tabular-nums">{favouritesCount}</p>
+            <p className="mt-1 font-mono text-2xl font-semibold text-raspberry tabular-nums">{favouritesCount}</p>
           </div>
         </div>
 
         <section className="rounded-xl border border-line bg-white p-6">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-lg font-semibold text-ink">Recent Order History</h2>
-            <Link href="/marketplace" className="text-xs font-semibold text-forest hover:underline">
+            <Link href="/marketplace" className="text-xs font-semibold text-raspberry hover:underline">
               Browse marketplace
             </Link>
           </div>
@@ -89,7 +89,7 @@ export default async function DashboardOverviewPage() {
                 <div key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
                   <span className="font-mono font-medium text-ink">{o.order_number}</span>
                   <span className="text-xs text-muted">{ORDER_STATUS_LABELS[o.status]}</span>
-                  <span className="font-mono font-medium text-forest tabular-nums">
+                  <span className="font-mono font-medium text-raspberry tabular-nums">
                     {formatUGX(Number(o.total_amount))}
                   </span>
                 </div>

@@ -138,7 +138,7 @@ export function ContactForm() {
           required
           minLength={10}
           placeholder="Share details about your produce, business profile, or enquiry..."
-          className="w-full rounded-none border border-line-strong bg-ivory p-3.5 text-sm text-ink placeholder:text-muted/80 transition-colors focus:border-forest focus:bg-white focus:outline-none focus:ring-2 focus:ring-forest/15"
+          className="w-full rounded-none border border-line-strong bg-ivory p-3.5 text-sm text-ink placeholder:text-muted/80 transition-colors focus:border-raspberry focus:bg-white focus:outline-none focus:ring-2 focus:ring-raspberry/15"
         />
       </div>
 
@@ -153,7 +153,7 @@ export function ContactForm() {
           className={cn(
             'flex items-start gap-2.5 border px-4 py-3 text-sm font-medium',
             feedback.type === 'ok'
-              ? 'border-forest/25 bg-cream text-forest'
+              ? 'border-raspberry/25 bg-cream text-raspberry'
               : 'border-red-200 bg-red-50 text-red-800'
           )}
         >

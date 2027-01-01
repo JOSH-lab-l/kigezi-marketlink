@@ -144,7 +144,7 @@ export function SellerStudioClient({
         <div
           className={
             feedback.type === 'ok'
-              ? 'rounded-lg border border-forest/30 bg-cream px-4 py-3 text-sm font-medium text-forest'
+              ? 'rounded-lg border border-raspberry/30 bg-cream px-4 py-3 text-sm font-medium text-raspberry'
               : 'rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700'
           }
         >
@@ -163,7 +163,7 @@ export function SellerStudioClient({
               onChange={(e) => setName(e.target.value)}
               required
               placeholder="e.g., Fresh Kabale Irish Potatoes"
-              className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
+              className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
             />
           </label>
           <label className="space-y-1 text-xs font-medium text-muted">
@@ -172,7 +172,7 @@ export function SellerStudioClient({
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
               required
-              className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-forest focus:outline-none"
+              className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
             >
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
@@ -189,7 +189,7 @@ export function SellerStudioClient({
               value={price}
               onChange={(e) => setPrice(e.target.value)}
               required
-              className="h-10 w-full rounded-lg border border-line px-3 font-mono text-sm text-ink tabular-nums focus:border-forest focus:outline-none"
+              className="h-10 w-full rounded-lg border border-line px-3 font-mono text-sm text-ink tabular-nums focus:border-raspberry focus:outline-none"
             />
           </label>
           <label className="space-y-1 text-xs font-medium text-muted">
@@ -200,7 +200,7 @@ export function SellerStudioClient({
               onChange={(e) => setUnit(e.target.value)}
               required
               placeholder="kg, bag, crate"
-              className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
+              className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
             />
           </label>
           <label className="space-y-1 text-xs font-medium text-muted">
@@ -211,7 +211,7 @@ export function SellerStudioClient({
               value={quantity}
               onChange={(e) => setQuantity(e.target.value)}
               required
-              className="h-10 w-full rounded-lg border border-line px-3 font-mono text-sm text-ink tabular-nums focus:border-forest focus:outline-none"
+              className="h-10 w-full rounded-lg border border-line px-3 font-mono text-sm text-ink tabular-nums focus:border-raspberry focus:outline-none"
             />
           </label>
           <label className="space-y-1 text-xs font-medium text-muted">
@@ -222,7 +222,7 @@ export function SellerStudioClient({
               value={minOrder}
               onChange={(e) => setMinOrder(e.target.value)}
               required
-              className="h-10 w-full rounded-lg border border-line px-3 font-mono text-sm text-ink tabular-nums focus:border-forest focus:outline-none"
+              className="h-10 w-full rounded-lg border border-line px-3 font-mono text-sm text-ink tabular-nums focus:border-raspberry focus:outline-none"
             />
           </label>
         </div>
@@ -231,7 +231,7 @@ export function SellerStudioClient({
           <select
             value={locationId}
             onChange={(e) => setLocationId(e.target.value)}
-            className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-forest focus:outline-none"
+            className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
           >
             {locations.map((loc) => (
               <option key={loc.id} value={loc.id}>
@@ -249,13 +249,13 @@ export function SellerStudioClient({
             required
             minLength={10}
             placeholder="Describe harvest quality, variety, packing, and pickup options..."
-            className="w-full rounded-lg border border-line p-3 text-sm text-ink focus:border-forest focus:outline-none"
+            className="w-full rounded-lg border border-line p-3 text-sm text-ink focus:border-raspberry focus:outline-none"
           />
         </label>
         <button
           type="submit"
           disabled={busy}
-          className="h-10 rounded-lg bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-deep disabled:opacity-60"
+          className="h-10 rounded-lg bg-raspberry px-5 text-sm font-semibold text-white hover:bg-ink disabled:opacity-60"
         >
           {busy ? 'Publishing…' : 'Create listing'}
         </button>
@@ -281,7 +281,7 @@ export function SellerStudioClient({
                 {products.map((p) => (
                   <tr key={p.id}>
                     <td className="py-3 pr-4 font-medium text-ink">{p.name}</td>
-                    <td className="py-3 pr-4 text-right font-mono tabular-nums text-forest">{formatUGX(Number(p.price))}</td>
+                    <td className="py-3 pr-4 text-right font-mono tabular-nums text-raspberry">{formatUGX(Number(p.price))}</td>
                     <td className="py-3 pr-4 text-right font-mono tabular-nums">{p.available_quantity} {p.unit}</td>
                     <td className="py-3 pr-4 text-xs text-muted">{p.approval_status} · {p.status}</td>
                     <td className="py-3 text-right">
@@ -324,7 +324,7 @@ export function SellerStudioClient({
                       <button
                         type="button"
                         onClick={() => handleOrderStatus(o.id, 'accepted')}
-                        className="rounded-lg bg-forest px-3 py-1.5 text-xs font-semibold text-white"
+                        className="rounded-lg bg-raspberry px-3 py-1.5 text-xs font-semibold text-white"
                       >
                         Accept
                       </button>
@@ -341,7 +341,7 @@ export function SellerStudioClient({
                     <button
                       type="button"
                       onClick={() => handleOrderStatus(o.id, 'ready_for_collection')}
-                      className="rounded-lg bg-forest px-3 py-1.5 text-xs font-semibold text-white"
+                      className="rounded-lg bg-raspberry px-3 py-1.5 text-xs font-semibold text-white"
                     >
                       Mark ready
                     </button>
@@ -350,7 +350,7 @@ export function SellerStudioClient({
                     <button
                       type="button"
                       onClick={() => handleOrderStatus(o.id, 'completed')}
-                      className="rounded-lg bg-forest px-3 py-1.5 text-xs font-semibold text-white"
+                      className="rounded-lg bg-raspberry px-3 py-1.5 text-xs font-semibold text-white"
                     >
                       Mark completed
                     </button>
@@ -373,7 +373,7 @@ export function SellerStudioClient({
                 <p className="font-medium text-ink">{eq.message}</p>
                 <p className="text-xs text-muted">Status: {eq.status}</p>
                 {eq.seller_response ? (
-                  <p className="text-xs text-forest">Replied: {eq.seller_response}</p>
+                  <p className="text-xs text-raspberry">Replied: {eq.seller_response}</p>
                 ) : (
                   <form
                     onSubmit={(e) => {
@@ -390,11 +390,11 @@ export function SellerStudioClient({
                       type="text"
                       placeholder="Write a reply..."
                       required
-                      className="h-9 flex-1 rounded-lg border border-line px-3 text-xs focus:border-forest focus:outline-none"
+                      className="h-9 flex-1 rounded-lg border border-line px-3 text-xs focus:border-raspberry focus:outline-none"
                     />
                     <button
                       type="submit"
-                      className="h-9 rounded-lg bg-forest px-3 text-xs font-semibold text-white"
+                      className="h-9 rounded-lg bg-raspberry px-3 text-xs font-semibold text-white"
                     >
                       Reply
                     </button>

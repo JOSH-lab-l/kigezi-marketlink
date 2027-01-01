@@ -82,7 +82,7 @@ export function AdminModerationClient({
         <div
           className={
             feedback.type === 'ok'
-              ? 'rounded-lg border border-forest/30 bg-cream px-4 py-3 text-sm font-medium text-forest'
+              ? 'rounded-lg border border-raspberry/30 bg-cream px-4 py-3 text-sm font-medium text-raspberry'
               : 'rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700'
           }
         >
@@ -115,7 +115,7 @@ export function AdminModerationClient({
                       <button
                         type="button"
                         onClick={() => moderate('product', p.id, 'approve')}
-                        className="text-xs font-semibold text-forest hover:underline"
+                        className="text-xs font-semibold text-raspberry hover:underline"
                       >
                         Approve
                       </button>
@@ -158,7 +158,7 @@ export function AdminModerationClient({
                       <button
                         type="button"
                         onClick={() => moderate('business', b.id, 'verify')}
-                        className="text-xs font-semibold text-forest hover:underline"
+                        className="text-xs font-semibold text-raspberry hover:underline"
                       >
                         Verify
                       </button>
@@ -201,14 +201,14 @@ export function AdminModerationClient({
                       <button
                         type="button"
                         onClick={() => moderate('campaign', c.id, 'approve')}
-                        className="text-xs font-semibold text-forest hover:underline"
+                        className="text-xs font-semibold text-raspberry hover:underline"
                       >
                         Approve
                       </button>
                       <button
                         type="button"
                         onClick={() => moderate('campaign', c.id, 'mark_paid')}
-                        className="text-xs font-semibold text-forest hover:underline"
+                        className="text-xs font-semibold text-raspberry hover:underline"
                       >
                         Verify Paid
                       </button>

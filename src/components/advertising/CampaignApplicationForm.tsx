@@ -137,7 +137,7 @@ export function CampaignApplicationForm({ packages }: CampaignApplicationFormPro
           className={cn(
             'flex items-start gap-2.5 border px-4 py-3 text-sm font-medium',
             feedback.type === 'ok'
-              ? 'border-forest/25 bg-cream text-forest'
+              ? 'border-raspberry/25 bg-cream text-raspberry'
               : 'border-red-200 bg-red-50 text-red-800'
           )}
         >

@@ -3,14 +3,14 @@ import { cn } from '@/lib/utils/format';
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   interactive?: boolean;
-  tone?: 'white' | 'cream' | 'surface' | 'forest';
+  tone?: 'white' | 'cream' | 'surface' | 'charcoal';
 }
 
 const TONE_CLASSES: Record<NonNullable<CardProps['tone']>, string> = {
   white: 'bg-white border-line text-ink',
   cream: 'bg-cream border-line text-ink',
   surface: 'bg-stone border-transparent text-ink',
-  forest: 'bg-forest-deep border-forest text-ivory',
+  charcoal: 'bg-ink border-ink text-ivory',
 };
 
 export function Card({

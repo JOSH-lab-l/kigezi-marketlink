@@ -63,7 +63,7 @@ export function ProfileFormClient({ profile, supabaseConfigured }: ProfileFormCl
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             required
-            className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
+            className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
           />
         </label>
         <label className="space-y-1 text-xs font-medium text-muted">
@@ -73,7 +73,7 @@ export function ProfileFormClient({ profile, supabaseConfigured }: ProfileFormCl
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="+256 7XX XXX XXX"
-            className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
+            className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
           />
         </label>
       </div>
@@ -86,7 +86,7 @@ export function ProfileFormClient({ profile, supabaseConfigured }: ProfileFormCl
             value={district}
             onChange={(e) => setDistrict(e.target.value)}
             required
-            className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
+            className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
           />
         </label>
         <label className="space-y-1 text-xs font-medium text-muted">
@@ -95,7 +95,7 @@ export function ProfileFormClient({ profile, supabaseConfigured }: ProfileFormCl
             type="text"
             value={town}
             onChange={(e) => setTown(e.target.value)}
-            className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
+            className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
           />
         </label>
         <label className="space-y-1 text-xs font-medium text-muted">
@@ -103,7 +103,7 @@ export function ProfileFormClient({ profile, supabaseConfigured }: ProfileFormCl
           <select
             value={locale}
             onChange={(e) => setLocale(e.target.value as 'en' | 'nyn')}
-            className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-forest focus:outline-none"
+            className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
           >
             <option value="en">English (Active)</option>
             <option value="nyn">Runyankore-Rukiga (Planned)</option>
@@ -114,13 +114,13 @@ export function ProfileFormClient({ profile, supabaseConfigured }: ProfileFormCl
       <button
         type="submit"
         disabled={busy}
-        className="h-10 rounded-lg bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-deep disabled:opacity-60"
+        className="h-10 rounded-lg bg-raspberry px-5 text-sm font-semibold text-white hover:bg-ink disabled:opacity-60"
       >
         {busy ? 'Saving…' : 'Save changes'}
       </button>
 
       {feedback && (
-        <p className={feedback.type === 'ok' ? 'text-sm font-medium text-forest' : 'text-sm font-medium text-red-700'}>
+        <p className={feedback.type === 'ok' ? 'text-sm font-medium text-raspberry' : 'text-sm font-medium text-red-700'}>
           {feedback.text}
         </p>
       )}

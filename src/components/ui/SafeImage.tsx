@@ -20,12 +20,12 @@ export function SafeImage({ src, alt, className, priority = false }: SafeImagePr
         role="img"
         aria-label={alt}
         className={cn(
-          'flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-cream via-cream to-lime/20 text-forest/60',
+          'flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-cream via-cream to-raspberry-soft/60 text-raspberry/60',
           className
         )}
       >
         <Sprout className="h-8 w-8" />
-        <span className="mt-2 px-3 text-center text-xs font-medium text-forest/70 line-clamp-2">
+        <span className="mt-2 px-3 text-center text-xs font-medium text-raspberry/70 line-clamp-2">
           {alt}
         </span>
       </div>

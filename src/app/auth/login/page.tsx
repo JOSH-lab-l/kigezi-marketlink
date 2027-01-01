@@ -71,7 +71,7 @@ export default function LoginPage() {
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="email"
-              className="h-11 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
+              className="h-11 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
             />
           </label>
           <label className="block space-y-1 text-xs font-medium text-muted">
@@ -82,7 +82,7 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
               autoComplete="current-password"
-              className="h-11 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
+              className="h-11 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
             />
           </label>
 
@@ -91,17 +91,17 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={busy}
-            className="h-11 w-full rounded-lg bg-forest text-sm font-semibold text-white transition-colors hover:bg-forest-deep disabled:opacity-60"
+            className="h-11 w-full rounded-lg bg-raspberry text-sm font-semibold text-white transition-colors hover:bg-ink disabled:opacity-60"
           >
             {busy ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
 
         <div className="mt-5 flex items-center justify-between text-xs text-muted">
-          <Link href="/auth/forgot-password" className="hover:text-forest underline underline-offset-4">
+          <Link href="/auth/forgot-password" className="hover:text-raspberry underline underline-offset-4">
             Forgot password?
           </Link>
-          <Link href="/auth/register" className="font-semibold text-forest hover:underline underline-offset-4">
+          <Link href="/auth/register" className="font-semibold text-raspberry hover:underline underline-offset-4">
             Create account
           </Link>
         </div>

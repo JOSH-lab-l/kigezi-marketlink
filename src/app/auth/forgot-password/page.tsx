@@ -53,25 +53,25 @@ export default function ForgotPasswordPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="h-11 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
+              className="h-11 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
             />
           </label>
           <button
             type="submit"
             disabled={busy}
-            className="h-11 w-full rounded-lg bg-forest text-sm font-semibold text-white hover:bg-forest-deep disabled:opacity-60"
+            className="h-11 w-full rounded-lg bg-raspberry text-sm font-semibold text-white hover:bg-ink disabled:opacity-60"
           >
             {busy ? 'Sending…' : 'Send reset link'}
           </button>
           {feedback && (
-            <p className={feedback.type === 'ok' ? 'text-xs font-medium text-forest' : 'text-xs font-medium text-red-700'}>
+            <p className={feedback.type === 'ok' ? 'text-xs font-medium text-raspberry' : 'text-xs font-medium text-red-700'}>
               {feedback.text}
             </p>
           )}
         </form>
 
         <p className="mt-5 text-center text-xs text-muted">
-          <Link href="/auth/login" className="text-forest hover:underline underline-offset-4">
+          <Link href="/auth/login" className="text-raspberry hover:underline underline-offset-4">
             Back to sign in
           </Link>
         </p>

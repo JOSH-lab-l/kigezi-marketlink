@@ -59,7 +59,7 @@ export default async function BusinessesPage({
       <DemoBanner source={source} />
 
       {/* 1. .x-directory-hero */}
-      <section className="relative flex min-h-[460px] items-end overflow-hidden bg-forest-deep text-ivory lg:min-h-[560px]">
+      <section className="relative flex min-h-[460px] items-end overflow-hidden bg-ink text-ivory lg:min-h-[560px]">
         <div className="absolute inset-0">
           <SafeImage
             src="/images/business-local-market.jpg"
@@ -70,7 +70,7 @@ export default async function BusinessesPage({
         </div>
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-forest-deep/92 via-forest-deep/52 to-forest-deep/20"
+          className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/52 to-black/20"
         />
         <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 pt-24 pb-12 sm:px-6 lg:px-8 lg:pb-14">
           <div className="grid items-end gap-8 lg:grid-cols-12">
@@ -120,7 +120,7 @@ export default async function BusinessesPage({
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <div className="grid items-start gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
             <Reveal>
-              <p className="font-mono text-xs font-medium text-forest">
+              <p className="font-mono text-xs font-medium text-raspberry">
                 01 / Local discovery
               </p>
               <h2 className="mt-2 font-display text-[clamp(1.75rem,3vw,2.65rem)] font-medium leading-[1.1] tracking-[-0.03em] text-ink">
@@ -131,7 +131,7 @@ export default async function BusinessesPage({
               <p className="max-w-2xl text-[15px] leading-relaxed text-muted sm:text-base">
                 Whether you are sourcing bulk agricultural inputs, booking accommodation in Kabale, or locating a dependable produce depot, the directory organizes real Kigezi enterprises with clear locations and direct contact details.
               </p>
-              <div className="flex flex-wrap gap-6 border-t border-line pt-4 text-sm font-semibold text-forest">
+              <div className="flex flex-wrap gap-6 border-t border-line pt-4 text-sm font-semibold text-raspberry">
                 <Link
                   href="/businesses?category=agricultural_supplier#directory-listings"
                   className="editorial-link"
@@ -160,7 +160,7 @@ export default async function BusinessesPage({
       <section id="directory-listings" className="scroll-mt-20 border-y border-line bg-cream py-14 lg:py-20">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <Reveal className="mb-8">
-            <p className="font-mono text-xs font-medium text-forest">
+            <p className="font-mono text-xs font-medium text-raspberry">
               02 / Browse by need
             </p>
             <h2 className="mt-2 font-display text-[clamp(1.85rem,3vw,2.65rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
@@ -180,7 +180,7 @@ export default async function BusinessesPage({
       <section className="bg-ivory py-16 lg:py-24">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <Reveal className="max-w-xl">
-            <p className="font-mono text-xs font-medium text-forest">
+            <p className="font-mono text-xs font-medium text-raspberry">
               03 / Two ways in
             </p>
             <h2 className="mt-2 font-display text-[clamp(1.85rem,3vw,2.75rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
@@ -198,13 +198,13 @@ export default async function BusinessesPage({
                   Ask Kigezi AI or reach out to our team if you are searching for specialized suppliers, transport partners, or hospitality services in Kabale.
                 </p>
               </div>
-              <Link href="/ask-kigezi" className="editorial-link self-start mt-7 text-sm font-semibold text-forest">
+              <Link href="/ask-kigezi" className="editorial-link self-start mt-7 text-sm font-semibold text-raspberry">
                 Ask about a business
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </Reveal>
 
-            <Reveal delay={0.08} className="flex flex-col justify-between bg-forest p-8 text-ivory sm:p-10">
+            <Reveal delay={0.08} className="flex flex-col justify-between bg-ink p-8 text-ivory sm:p-10">
               <div>
                 <p className="font-mono text-xs text-gold">For businesses</p>
                 <h3 className="mt-2 font-display text-2xl font-medium text-ivory">
@@ -224,7 +224,7 @@ export default async function BusinessesPage({
           {/* 5. .x-directory-how numbered hairline steps */}
           <div className="mt-20 grid items-start gap-12 border-t border-line pt-16 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
             <Reveal>
-              <p className="font-mono text-xs font-medium text-forest">
+              <p className="font-mono text-xs font-medium text-raspberry">
                 04 / Building a useful listing
               </p>
               <h2 className="mt-3 font-display text-[clamp(1.85rem,3vw,2.65rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
@@ -237,7 +237,7 @@ export default async function BusinessesPage({
                   key={step.number}
                   className="grid grid-cols-[44px_1fr] gap-4 border-b border-line py-5"
                 >
-                  <span className="font-mono text-sm font-semibold text-forest tabular-nums">
+                  <span className="font-mono text-sm font-semibold text-raspberry tabular-nums">
                     {step.number}
                   </span>
                   <div>

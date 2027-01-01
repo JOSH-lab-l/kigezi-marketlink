@@ -7,17 +7,17 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-forest text-white hover:bg-forest-deep active:bg-forest-deep',
+    'bg-raspberry text-white hover:bg-raspberry-deep active:bg-raspberry-deep',
   secondary:
     'bg-stone text-ink hover:bg-cream-deep border border-line',
   gold:
     'bg-gold text-ink hover:bg-gold-deep active:bg-gold-deep',
   outline:
-    'border border-ink/25 bg-transparent text-ink hover:border-forest hover:bg-forest hover:text-white',
+    'border border-ink/25 bg-transparent text-ink hover:border-raspberry hover:bg-raspberry hover:text-white',
   ghost:
-    'text-ink hover:bg-stone hover:text-forest',
+    'text-ink hover:bg-stone hover:text-raspberry',
   inverse:
-    'border border-ivory/45 bg-transparent text-ivory hover:bg-ivory hover:text-forest-deep',
+    'border border-white/50 bg-transparent text-white hover:bg-white hover:text-ink',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -36,7 +36,7 @@ export function buttonClasses({
   className?: string;
 } = {}) {
   return cn(
-    'inline-flex items-center justify-center font-bold tracking-[-0.005em] whitespace-nowrap shrink-0 transition-[background-color,color,border-color,transform] duration-200 ease-out hover:-translate-y-[2px] cursor-pointer disabled:pointer-events-none disabled:opacity-55 disabled:transform-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest',
+    'inline-flex items-center justify-center font-bold tracking-[-0.005em] whitespace-nowrap shrink-0 transition-[background-color,color,border-color,transform] duration-200 ease-out hover:-translate-y-[2px] cursor-pointer disabled:pointer-events-none disabled:opacity-55 disabled:transform-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-raspberry',
     VARIANT_CLASSES[variant],
     SIZE_CLASSES[size],
     className

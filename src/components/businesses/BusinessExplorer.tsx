@@ -112,7 +112,7 @@ export function BusinessExplorer({
               onChange={(e) => setSearchText(e.target.value)}
               placeholder="Search hotels, restaurants, agro-input dealers, transport..."
               aria-label="Search local businesses"
-              className="h-12 w-full rounded-none border border-line-strong bg-ivory pl-10 pr-10 text-sm text-ink placeholder:text-muted/85 transition-colors focus:border-forest focus:bg-white focus:outline-none focus:ring-2 focus:ring-forest/15"
+              className="h-12 w-full rounded-none border border-line-strong bg-ivory pl-10 pr-10 text-sm text-ink placeholder:text-muted/85 transition-colors focus:border-raspberry focus:bg-white focus:outline-none focus:ring-2 focus:ring-raspberry/15"
             />
             {searchText && (
               <button
@@ -122,7 +122,7 @@ export function BusinessExplorer({
                   if (initialFilters.search) updateQuery({ search: null });
                 }}
                 aria-label="Clear business search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-ink cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-raspberry-deep cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -161,8 +161,8 @@ export function BusinessExplorer({
             className={cn(
               'inline-flex h-9 items-center rounded-none px-3.5 text-xs font-semibold transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer',
               initialFilters.category === 'all'
-                ? 'bg-forest text-white'
-                : 'border border-line bg-ivory text-ink hover:border-forest hover:text-forest'
+                ? 'bg-raspberry text-white'
+                : 'border border-line bg-ivory text-ink hover:border-raspberry hover:text-raspberry'
             )}
           >
             All Businesses
@@ -179,8 +179,8 @@ export function BusinessExplorer({
                 className={cn(
                   'inline-flex h-9 items-center rounded-none px-3.5 text-xs font-semibold transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer',
                   active
-                    ? 'bg-forest text-white'
-                    : 'border border-line bg-ivory text-ink hover:border-forest hover:text-forest'
+                    ? 'bg-raspberry text-white'
+                    : 'border border-line bg-ivory text-ink hover:border-raspberry hover:text-raspberry'
                 )}
               >
                 {BUSINESS_CATEGORY_LABELS[cat]}
@@ -201,7 +201,7 @@ export function BusinessExplorer({
           <button
             type="button"
             onClick={resetAll}
-            className="editorial-link text-xs font-semibold text-forest hover:text-forest-deep cursor-pointer"
+            className="editorial-link text-xs font-semibold text-raspberry hover:text-raspberry-deep cursor-pointer"
           >
             Reset filters
           </button>
@@ -222,7 +222,7 @@ export function BusinessExplorer({
           className="border border-line bg-stone/65 px-6 py-14 sm:px-10"
         >
           <div className="mx-auto max-w-2xl text-center">
-            <span className="mx-auto inline-flex h-12 w-12 items-center justify-center border border-line bg-ivory text-forest">
+            <span className="mx-auto inline-flex h-12 w-12 items-center justify-center border border-line bg-ivory text-raspberry">
               <Building2 className="h-6 w-6" aria-hidden="true" />
             </span>
             <h2 className="mt-5 font-display text-2xl font-medium tracking-[-0.02em] text-ink sm:text-3xl">
@@ -246,9 +246,9 @@ export function BusinessExplorer({
                     key={cat}
                     type="button"
                     onClick={() => updateQuery({ category: cat })}
-                    className="flex items-center gap-3 border border-line bg-ivory px-4 py-3.5 text-left text-sm font-medium text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-forest hover:text-forest cursor-pointer"
+                    className="flex items-center gap-3 border border-line bg-ivory px-4 py-3.5 text-left text-sm font-medium text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-raspberry hover:text-raspberry cursor-pointer"
                   >
-                    <Icon className="h-4 w-4 text-forest shrink-0" aria-hidden="true" />
+                    <Icon className="h-4 w-4 text-raspberry shrink-0" aria-hidden="true" />
                     <span className="truncate">{BUSINESS_CATEGORY_LABELS[cat]}</span>
                   </button>
                 );

@@ -44,8 +44,8 @@ export function DashboardShell({ roles, children }: DashboardShellProps) {
                   className={cn(
                     'rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                     active
-                      ? 'bg-forest text-white'
-                      : 'text-ink hover:bg-cream hover:text-forest'
+                      ? 'bg-raspberry text-white'
+                      : 'text-ink hover:bg-cream hover:text-raspberry'
                   )}
                 >
                   {item.label}

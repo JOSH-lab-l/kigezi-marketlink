@@ -81,7 +81,7 @@ export default async function AdvertisingPage() {
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
             <div>
-              <p className="font-mono text-xs font-medium text-forest">
+              <p className="font-mono text-xs font-medium text-raspberry">
                 Kabale first / Advertising
               </p>
               <h1 className="mt-4 font-display text-[clamp(2.35rem,4.4vw,4rem)] font-medium leading-[1.06] tracking-[-0.035em] text-ink">
@@ -100,7 +100,7 @@ export default async function AdvertisingPage() {
                 </a>
                 <Link
                   href="/contact"
-                  className="editorial-link text-sm font-semibold text-ink hover:text-forest"
+                  className="editorial-link text-sm font-semibold text-ink hover:text-raspberry"
                 >
                   Ask our team
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -141,7 +141,7 @@ export default async function AdvertisingPage() {
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 space-y-16">
           <div>
             <Reveal className="max-w-2xl">
-              <p className="font-mono text-xs font-medium text-forest">
+              <p className="font-mono text-xs font-medium text-raspberry">
                 01 / Who can be seen
               </p>
               <h2 className="mt-2 font-display text-[clamp(1.9rem,3.2vw,3rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
@@ -160,19 +160,19 @@ export default async function AdvertisingPage() {
                     <div
                       className={
                         highlighted
-                          ? 'flex h-full flex-col border-2 border-forest bg-ivory p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-card-hover)]'
+                          ? 'flex h-full flex-col border-2 border-raspberry bg-ivory p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-card-hover)]'
                           : 'flex h-full flex-col border border-line bg-ivory p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-card-hover)]'
                       }
                     >
                       <div className="flex items-baseline justify-between gap-2">
                         <h3 className="font-display text-2xl font-semibold text-ink">{pkg.name}</h3>
                         {highlighted && (
-                          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-forest">
+                          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-raspberry">
                             Popular
                           </span>
                         )}
                       </div>
-                      <p className="mt-4 font-mono text-3xl font-semibold text-forest tabular-nums leading-none">
+                      <p className="mt-4 font-mono text-3xl font-semibold text-raspberry tabular-nums leading-none">
                         {formatUGX(pkg.monthly_price)}
                       </p>
                       <p className="mt-1.5 text-xs text-muted">per month · Ugandan Shillings</p>
@@ -180,7 +180,7 @@ export default async function AdvertisingPage() {
                       <ul className="mt-6 space-y-2.5 border-t border-line pt-5 text-sm text-ink">
                         {pkg.benefits.map((b) => (
                           <li key={b} className="flex items-start gap-2.5">
-                            <Check className="mt-0.5 h-4 w-4 text-forest shrink-0" aria-hidden="true" />
+                            <Check className="mt-0.5 h-4 w-4 text-raspberry shrink-0" aria-hidden="true" />
                             <span>{b}</span>
                           </li>
                         ))}
@@ -216,7 +216,7 @@ export default async function AdvertisingPage() {
                     <tr className="border-b border-line bg-stone">
                       <th className="px-6 py-4 font-display font-semibold text-ink">Feature</th>
                       <th className="px-6 py-4 font-display font-semibold text-ink">Basic</th>
-                      <th className="px-6 py-4 font-display font-semibold text-forest">Standard</th>
+                      <th className="px-6 py-4 font-display font-semibold text-raspberry">Standard</th>
                       <th className="px-6 py-4 font-display font-semibold text-ink">Premium</th>
                     </tr>
                   </thead>
@@ -227,7 +227,7 @@ export default async function AdvertisingPage() {
                         <td className={`px-6 py-4 text-muted ${row.mono ? 'font-mono tabular-nums text-ink font-medium' : ''}`}>
                           {row.basic}
                         </td>
-                        <td className={`px-6 py-4 bg-cream/35 ${row.mono ? 'font-mono tabular-nums text-forest font-semibold' : 'font-medium text-ink'}`}>
+                        <td className={`px-6 py-4 bg-cream/35 ${row.mono ? 'font-mono tabular-nums text-raspberry font-semibold' : 'font-medium text-ink'}`}>
                           {row.standard}
                         </td>
                         <td className={`px-6 py-4 text-muted ${row.mono ? 'font-mono tabular-nums text-ink font-medium' : ''}`}>
@@ -248,7 +248,7 @@ export default async function AdvertisingPage() {
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 space-y-16">
           <div className="grid items-start gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
             <Reveal>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-forest">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-raspberry">
                 How placement works
               </p>
               <h2 className="mt-3 font-display text-[clamp(1.85rem,3vw,2.75rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
@@ -265,7 +265,7 @@ export default async function AdvertisingPage() {
                   key={step.number}
                   className="grid grid-cols-[44px_1fr] gap-4 border-b border-line py-6"
                 >
-                  <span className="font-mono text-sm font-semibold text-forest tabular-nums">
+                  <span className="font-mono text-sm font-semibold text-raspberry tabular-nums">
                     {step.number}
                   </span>
                   <div>
@@ -279,7 +279,7 @@ export default async function AdvertisingPage() {
 
           <Reveal id="apply" className="scroll-mt-24 space-y-4 border-t border-line pt-14">
             <div className="flex items-start gap-2.5 text-xs text-muted">
-              <ShieldCheck className="mt-0.5 h-4 w-4 text-forest shrink-0" aria-hidden="true" />
+              <ShieldCheck className="mt-0.5 h-4 w-4 text-raspberry shrink-0" aria-hidden="true" />
               <p>
                 Submitting this form creates a pending request for administrator review. It does not charge your account or mark any campaign as paid.
               </p>

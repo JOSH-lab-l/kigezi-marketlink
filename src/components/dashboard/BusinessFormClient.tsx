@@ -83,7 +83,7 @@ export function BusinessFormClient({ locations, supabaseConfigured }: BusinessFo
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
-            className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
+            className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
           />
         </label>
         <label className="space-y-1 text-xs font-medium text-muted">
@@ -91,7 +91,7 @@ export function BusinessFormClient({ locations, supabaseConfigured }: BusinessFo
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value as BusinessCategory)}
-            className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-forest focus:outline-none"
+            className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
           >
             {CATEGORIES.map((c) => (
               <option key={c} value={c}>{BUSINESS_CATEGORY_LABELS[c]}</option>
@@ -106,7 +106,7 @@ export function BusinessFormClient({ locations, supabaseConfigured }: BusinessFo
           <select
             value={locationId}
             onChange={(e) => setLocationId(e.target.value)}
-            className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-forest focus:outline-none"
+            className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
           >
             {locations.map((loc) => (
               <option key={loc.id} value={loc.id}>{loc.town}, {loc.district}</option>
@@ -119,7 +119,7 @@ export function BusinessFormClient({ locations, supabaseConfigured }: BusinessFo
             type="text"
             value={addressLine}
             onChange={(e) => setAddressLine(e.target.value)}
-            className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
+            className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
           />
         </label>
       </div>
@@ -132,7 +132,7 @@ export function BusinessFormClient({ locations, supabaseConfigured }: BusinessFo
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="+256..."
-            className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
+            className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
           />
         </label>
         <label className="space-y-1 text-xs font-medium text-muted">
@@ -142,7 +142,7 @@ export function BusinessFormClient({ locations, supabaseConfigured }: BusinessFo
             value={whatsapp}
             onChange={(e) => setWhatsapp(e.target.value)}
             placeholder="+256..."
-            className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
+            className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
           />
         </label>
         <label className="space-y-1 text-xs font-medium text-muted">
@@ -151,7 +151,7 @@ export function BusinessFormClient({ locations, supabaseConfigured }: BusinessFo
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
+            className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
           />
         </label>
       </div>
@@ -163,7 +163,7 @@ export function BusinessFormClient({ locations, supabaseConfigured }: BusinessFo
           value={operatingHours}
           onChange={(e) => setOperatingHours(e.target.value)}
           placeholder="Mon–Sat, 8:00 AM – 6:00 PM"
-          className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
+          className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
         />
       </label>
 
@@ -175,20 +175,20 @@ export function BusinessFormClient({ locations, supabaseConfigured }: BusinessFo
           onChange={(e) => setDescription(e.target.value)}
           required
           minLength={10}
-          className="w-full rounded-lg border border-line p-3 text-sm text-ink focus:border-forest focus:outline-none"
+          className="w-full rounded-lg border border-line p-3 text-sm text-ink focus:border-raspberry focus:outline-none"
         />
       </label>
 
       <button
         type="submit"
         disabled={busy}
-        className="h-11 rounded-lg bg-forest px-6 text-sm font-semibold text-white hover:bg-forest-deep disabled:opacity-60"
+        className="h-11 rounded-lg bg-raspberry px-6 text-sm font-semibold text-white hover:bg-ink disabled:opacity-60"
       >
         {busy ? 'Submitting…' : 'Register business'}
       </button>
 
       {feedback && (
-        <p className={feedback.type === 'ok' ? 'text-sm font-medium text-forest' : 'text-sm font-medium text-red-700'}>
+        <p className={feedback.type === 'ok' ? 'text-sm font-medium text-raspberry' : 'text-sm font-medium text-red-700'}>
           {feedback.text}
         </p>
       )}
