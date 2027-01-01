@@ -2,10 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils/format';
+import { BrandLogo } from '@/components/layout/BrandLogo';
+import { buttonClasses } from '@/components/ui/Button';
 
 interface SiteHeaderProps {
   isAuthenticated: boolean;
@@ -14,8 +16,8 @@ interface SiteHeaderProps {
 
 const PRIMARY_NAV = [
   { href: '/marketplace', label: 'Marketplace' },
-  { href: '/businesses', label: 'Businesses' },
-  { href: '/advertising', label: 'Advertising' },
+  { href: '/businesses', label: 'Business directory' },
+  { href: '/advertising', label: 'Advertise' },
   { href: '/ask-kigezi', label: 'Kigezi AI' },
   { href: '/about', label: 'About' },
 ];
@@ -23,10 +25,10 @@ const PRIMARY_NAV = [
 const MOBILE_NAV = [
   { href: '/', label: 'Home' },
   { href: '/marketplace', label: 'Marketplace' },
-  { href: '/businesses', label: 'Businesses' },
-  { href: '/dashboard/seller', label: 'Sell with us' },
-  { href: '/advertising', label: 'Advertising' },
+  { href: '/businesses', label: 'Business directory' },
+  { href: '/advertising', label: 'Advertise' },
   { href: '/ask-kigezi', label: 'Ask Kigezi AI' },
+  { href: '/dashboard/seller', label: 'Sell with us' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
 ];
@@ -34,20 +36,49 @@ const MOBILE_NAV = [
 export function SiteHeader({ isAuthenticated, isAdmin }: SiteHeaderProps) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
+    <header
+      className={cn(
+        'sticky top-0 z-40 transition-all duration-200',
+        scrolled
+          ? 'bg-ivory/95 backdrop-blur-md border-b border-line'
+          : 'bg-ivory border-b border-line/80'
+      )}
+    >
+      <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between gap-6 px-4 sm:px-6 md:h-[76px] lg:px-8">
         <Link
           href="/"
-          className="font-display text-lg font-bold tracking-tight text-forest whitespace-nowrap shrink-0"
+          className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
+          aria-label="Kigezi MarketLink Home"
         >
-          Kigezi MarketLink
+          <BrandLogo tone="dark" />
         </Link>
 
         <nav
           aria-label="Primary"
-          className="hidden md:flex items-center gap-6 text-sm font-medium text-muted"
+          className="hidden md:flex items-center gap-7 text-[13px] font-semibold text-ink/80"
         >
           {PRIMARY_NAV.map((item) => {
             const active =
@@ -58,34 +89,54 @@ export function SiteHeader({ isAuthenticated, isAdmin }: SiteHeaderProps) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'relative py-1 transition-colors hover:text-forest whitespace-nowrap shrink-0',
-                  active && 'text-forest font-semibold'
+                  'editorial-link transition-colors duration-150 hover:text-forest whitespace-nowrap shrink-0',
+                  active && 'text-forest'
                 )}
               >
                 {item.label}
                 {active && (
-                  <span className="absolute inset-x-0 -bottom-[1.35rem] h-0.5 bg-forest" />
+                  <motion.span
+                    layoutId="header-active-indicator"
+                    transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                    className="absolute inset-x-0 bottom-0 h-[1.5px] bg-forest"
+                  />
                 )}
               </Link>
             );
           })}
         </nav>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-4 shrink-0">
           {isAuthenticated ? (
             <Link
               href={isAdmin ? '/admin' : '/dashboard'}
-              className="hidden sm:inline-flex items-center justify-center rounded-lg bg-forest px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-forest-deep whitespace-nowrap shrink-0"
+              className={buttonClasses({
+                variant: 'primary',
+                size: 'sm',
+                className: 'hidden sm:inline-flex h-10 px-5 text-[13px]',
+              })}
             >
-              {isAdmin ? 'Admin' : 'Dashboard'}
+              {isAdmin ? 'Admin panel' : 'Dashboard'}
             </Link>
           ) : (
-            <Link
-              href="/auth/login"
-              className="hidden sm:inline-flex items-center justify-center rounded-lg bg-forest px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-forest-deep whitespace-nowrap shrink-0"
-            >
-              Sign in
-            </Link>
+            <>
+              <Link
+                href="/auth/login"
+                className="editorial-link hidden lg:inline-flex text-[13px] font-semibold text-ink hover:text-forest whitespace-nowrap shrink-0"
+              >
+                Login
+              </Link>
+              <Link
+                href="/auth/register"
+                className={buttonClasses({
+                  variant: 'primary',
+                  size: 'sm',
+                  className: 'hidden sm:inline-flex h-10 px-5 text-[13px]',
+                })}
+              >
+                Register
+              </Link>
+            </>
           )}
 
           <button
@@ -93,7 +144,7 @@ export function SiteHeader({ isAuthenticated, isAdmin }: SiteHeaderProps) {
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={menuOpen}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line text-forest transition-colors hover:bg-cream md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-none border border-line text-ink transition-colors hover:bg-stone md:hidden cursor-pointer"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -103,36 +154,40 @@ export function SiteHeader({ isAuthenticated, isAdmin }: SiteHeaderProps) {
       <AnimatePresence>
         {menuOpen && (
           <motion.nav
-            initial={{ opacity: 0, y: -8 }}
+            initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             aria-label="Mobile"
-            className="border-t border-line bg-white md:hidden"
+            className="border-t border-line bg-ivory md:hidden"
           >
-            <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4">
-              {MOBILE_NAV.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMenuOpen(false)}
-                  className={cn(
-                    'rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-                    pathname === item.href
-                      ? 'bg-cream text-forest font-semibold'
-                      : 'text-ink hover:bg-cream'
-                  )}
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <div className="mt-2 flex flex-col gap-2 border-t border-line pt-3">
+            <div className="mx-auto flex max-w-[1440px] flex-col divide-y divide-line/70 px-4 py-2">
+              {MOBILE_NAV.map((item) => {
+                const active =
+                  pathname === item.href ||
+                  (item.href !== '/' && pathname.startsWith(`${item.href}/`));
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMenuOpen(false)}
+                    className={cn(
+                      'flex h-12 items-center text-sm font-semibold transition-colors',
+                      active ? 'text-forest' : 'text-ink hover:text-forest'
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+
+              <div className="flex flex-col gap-2.5 py-4">
                 {isAuthenticated ? (
                   <>
                     <Link
                       href="/dashboard"
                       onClick={() => setMenuOpen(false)}
-                      className="inline-flex h-11 items-center justify-center rounded-lg bg-forest px-4 text-sm font-semibold text-white"
+                      className={buttonClasses({ variant: 'primary', size: 'md', className: 'w-full' })}
                     >
                       Open Dashboard
                     </Link>
@@ -140,29 +195,29 @@ export function SiteHeader({ isAuthenticated, isAdmin }: SiteHeaderProps) {
                       <Link
                         href="/admin"
                         onClick={() => setMenuOpen(false)}
-                        className="inline-flex h-11 items-center justify-center rounded-lg border border-forest px-4 text-sm font-semibold text-forest"
+                        className={buttonClasses({ variant: 'outline', size: 'md', className: 'w-full' })}
                       >
                         Admin Panel
                       </Link>
                     )}
                   </>
                 ) : (
-                  <>
+                  <div className="grid grid-cols-2 gap-2.5">
                     <Link
                       href="/auth/login"
                       onClick={() => setMenuOpen(false)}
-                      className="inline-flex h-11 items-center justify-center rounded-lg border border-line px-4 text-sm font-semibold text-forest"
+                      className={buttonClasses({ variant: 'outline', size: 'md', className: 'w-full' })}
                     >
                       Login
                     </Link>
                     <Link
                       href="/auth/register"
                       onClick={() => setMenuOpen(false)}
-                      className="inline-flex h-11 items-center justify-center rounded-lg bg-forest px-4 text-sm font-semibold text-white"
+                      className={buttonClasses({ variant: 'primary', size: 'md', className: 'w-full' })}
                     >
                       Register
                     </Link>
-                  </>
+                  </div>
                 )}
               </div>
             </div>

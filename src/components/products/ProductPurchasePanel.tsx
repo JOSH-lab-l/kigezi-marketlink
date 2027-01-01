@@ -2,9 +2,21 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Heart, MessageCircle, Send } from 'lucide-react';
+import { motion } from 'framer-motion';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Heart,
+  MessageCircle,
+  Minus,
+  Plus,
+  Send,
+  ShieldCheck,
+} from 'lucide-react';
 import type { Product } from '@/types/database';
-import { buildWhatsAppLink, formatNumber, formatUGX } from '@/lib/utils/format';
+import { buildWhatsAppLink, cn, formatNumber, formatUGX } from '@/lib/utils/format';
+import { Button, buttonClasses } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
 
 interface ProductPurchasePanelProps {
   product: Product;
@@ -18,6 +30,7 @@ export function ProductPurchasePanel({
   supabaseConfigured,
 }: ProductPurchasePanelProps) {
   const minQty = Math.max(1, product.minimum_order_quantity || 1);
+  const maxQty = Math.max(minQty, product.available_quantity);
   const [quantity, setQuantity] = useState<number>(minQty);
   const [deliveryLocation, setDeliveryLocation] = useState('');
   const [buyerPhone, setBuyerPhone] = useState('');
@@ -47,7 +60,10 @@ export function ProductPurchasePanel({
       return;
     }
     if (quantity > product.available_quantity) {
-      setOrderFeedback({ type: 'err', text: `Only ${product.available_quantity} ${product.unit} currently available.` });
+      setOrderFeedback({
+        type: 'err',
+        text: `Only ${product.available_quantity} ${product.unit} currently available.`,
+      });
       return;
     }
 
@@ -114,7 +130,9 @@ export function ProductPurchasePanel({
     setFavFeedback(null);
     try {
       const res = await fetch(
-        favSaved ? `/api/v1/favourites?product_id=${encodeURIComponent(product.id)}` : '/api/v1/favourites',
+        favSaved
+          ? `/api/v1/favourites?product_id=${encodeURIComponent(product.id)}`
+          : '/api/v1/favourites',
         {
           method: favSaved ? 'DELETE' : 'POST',
           headers: favSaved ? undefined : { 'Content-Type': 'application/json' },
@@ -123,7 +141,7 @@ export function ProductPurchasePanel({
       );
       const json = await res.json();
       if (!res.ok) {
-        setFavFeedback(json.error || 'Sign in with Supabase configured to save favourites.');
+        setFavFeedback(json.error || 'Sign in to save favourites.');
         return;
       }
       setFavSaved(!favSaved);
@@ -132,134 +150,211 @@ export function ProductPurchasePanel({
     }
   }
 
+  const available = product.status === 'available' && product.available_quantity > 0;
+
   return (
-    <div className="space-y-6 rounded-xl border border-line bg-white p-5 sm:p-6">
-      <div className="flex items-start justify-between gap-4 border-b border-line pb-4">
+    <div className="space-y-6 border border-line bg-white p-6 sm:p-7">
+      <div className="flex items-start justify-between gap-4 border-b border-line pb-5">
         <div>
-          <p className="font-mono text-2xl font-semibold text-forest tabular-nums">
+          <p className="font-mono text-3xl font-semibold text-forest tabular-nums leading-none">
             {formatUGX(product.price)}
           </p>
-          <p className="mt-0.5 text-sm text-muted">
-            per {product.unit} · Min order {formatNumber(minQty)} {product.unit}
+          <p className="mt-2 text-sm text-muted">
+            per {product.unit} · Minimum order {formatNumber(minQty)} {product.unit}
           </p>
         </div>
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.92 }}
           onClick={handleToggleFavourite}
           aria-label={favSaved ? 'Remove from favourites' : 'Save to favourites'}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line text-forest transition-colors hover:bg-cream"
+          aria-pressed={favSaved}
+          className={cn(
+            'inline-flex h-11 w-11 items-center justify-center rounded-none border transition-colors cursor-pointer shrink-0',
+            favSaved
+              ? 'border-forest bg-cream text-forest'
+              : 'border-line text-muted hover:border-forest hover:text-forest'
+          )}
         >
-          <Heart className={favSaved ? 'h-4 w-4 fill-forest' : 'h-4 w-4'} />
-        </button>
+          <Heart className={cn('h-5 w-5', favSaved && 'fill-forest')} aria-hidden="true" />
+        </motion.button>
       </div>
 
-      {favFeedback && <p className="text-xs text-muted">{favFeedback}</p>}
+      {favFeedback && <p className="text-xs font-medium text-muted">{favFeedback}</p>}
 
-      <div className="space-y-1 text-sm">
-        <p className="text-ink">
-          Stock available:{' '}
-          <span className="font-mono font-medium tabular-nums">
-            {formatNumber(product.available_quantity)} {product.unit}
+      <div className="space-y-2.5 text-sm">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-muted">Availability</span>
+          <span
+            className={cn(
+              'font-mono text-sm font-semibold tabular-nums',
+              available ? 'text-forest' : 'text-red-700'
+            )}
+          >
+            {available
+              ? `${formatNumber(product.available_quantity)} ${product.unit} in stock`
+              : 'Out of stock'}
           </span>
-        </p>
-        <p className="text-muted">
-          Seller: <span className="font-medium text-ink">{product.seller?.full_name || 'Local Seller'}</span>
-          {product.seller?.seller_verification_status === 'verified' ? ' · Verified seller' : ' · Unverified'}
-        </p>
+        </div>
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-muted">Seller</span>
+          <span className="inline-flex items-center gap-1.5 font-medium text-ink">
+            {product.seller?.seller_verification_status === 'verified' && (
+              <ShieldCheck className="h-4 w-4 text-forest shrink-0" aria-hidden="true" />
+            )}
+            <span>{product.seller?.full_name || 'Local Seller'}</span>
+          </span>
+        </div>
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-muted">Verification</span>
+          <span className={product.seller?.seller_verification_status === 'verified' ? 'font-medium text-forest' : 'text-muted'}>
+            {product.seller?.seller_verification_status === 'verified'
+              ? 'Verified seller'
+              : 'Pending verification'}
+          </span>
+        </div>
         {product.is_demo && (
-          <p className="text-xs font-medium text-forest pt-1">
+          <p className="bg-cream px-3 py-2 text-xs font-medium text-forest">
             Demonstration listing — live ordering activates once Supabase is connected.
           </p>
         )}
       </div>
 
-      <form onSubmit={handleOrderSubmit} className="space-y-3 border-t border-line pt-4">
-        <p className="text-sm font-semibold text-ink">Submit purchase request</p>
+      <form onSubmit={handleOrderSubmit} className="space-y-4 border-t border-line pt-5">
+        <p className="font-display text-base font-semibold text-ink">Submit purchase request</p>
+
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="space-y-1 text-xs font-medium text-muted">
-            Quantity ({product.unit})
-            <input
-              type="number"
-              min={minQty}
-              max={Math.max(minQty, product.available_quantity)}
-              step="1"
-              value={quantity}
-              onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || minQty))}
-              required
-              className="h-10 w-full rounded-lg border border-line px-3 text-sm font-mono text-ink tabular-nums focus:border-forest focus:outline-none"
-            />
-          </label>
-          <label className="space-y-1 text-xs font-medium text-muted">
-            Your phone
-            <input
+          <div className="space-y-1">
+            <label htmlFor="order-qty" className="text-xs font-semibold text-muted">
+              Quantity ({product.unit})
+            </label>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                aria-label="Decrease quantity"
+                onClick={() => setQuantity((q) => Math.max(minQty, q - 1))}
+                disabled={quantity <= minQty}
+                className="inline-flex h-11 w-10 items-center justify-center rounded-none border border-line-strong bg-ivory text-ink hover:border-forest hover:text-forest disabled:opacity-40 cursor-pointer shrink-0"
+              >
+                <Minus className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <Input
+                id="order-qty"
+                type="number"
+                min={minQty}
+                max={maxQty}
+                step="1"
+                value={quantity}
+                onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || minQty))}
+                required
+                className="px-2 text-center font-mono tabular-nums"
+              />
+              <button
+                type="button"
+                aria-label="Increase quantity"
+                onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
+                disabled={quantity >= maxQty}
+                className="inline-flex h-11 w-10 items-center justify-center rounded-none border border-line-strong bg-ivory text-ink hover:border-forest hover:text-forest disabled:opacity-40 cursor-pointer shrink-0"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <label htmlFor="order-phone" className="text-xs font-semibold text-muted">
+              Your phone
+            </label>
+            <Input
+              id="order-phone"
               type="tel"
               value={buyerPhone}
               onChange={(e) => setBuyerPhone(e.target.value)}
               placeholder="+256 7XX XXX XXX"
               required
-              className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
             />
-          </label>
+          </div>
         </div>
-        <label className="block space-y-1 text-xs font-medium text-muted">
-          Pickup or delivery location
-          <input
+
+        <div className="space-y-1">
+          <label htmlFor="order-location" className="text-xs font-semibold text-muted">
+            Pickup or delivery location
+          </label>
+          <Input
+            id="order-location"
             type="text"
             value={deliveryLocation}
             onChange={(e) => setDeliveryLocation(e.target.value)}
             placeholder="e.g., Kabale Central Market or Mwanjari"
             required
-            className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
           />
-        </label>
-        <label className="block space-y-1 text-xs font-medium text-muted">
-          Notes (optional)
-          <input
+        </div>
+
+        <div className="space-y-1">
+          <label htmlFor="order-notes" className="text-xs font-semibold text-muted">
+            Notes (optional)
+          </label>
+          <Input
+            id="order-notes"
             type="text"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Preferred pickup date or packing details"
-            className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
           />
-        </label>
-
-        <div className="flex items-center justify-between pt-1 text-sm">
-          <span className="text-muted">Estimated total</span>
-          <span className="font-mono font-semibold text-forest tabular-nums">{formatUGX(estimatedTotal)}</span>
         </div>
-        <p className="text-xs text-muted">
-          Payment is arranged directly between buyer and seller. Online Mobile Money is planned for a future release.
+
+        <div className="flex items-center justify-between bg-stone px-4 py-3 text-sm">
+          <span className="text-muted">Estimated total</span>
+          <span className="font-mono text-base font-semibold text-forest tabular-nums">
+            {formatUGX(estimatedTotal)}
+          </span>
+        </div>
+
+        <p className="text-xs leading-relaxed text-muted">
+          Payment is arranged directly between buyer and seller. Online Mobile Money is not yet live.
         </p>
 
         {!supabaseConfigured ? (
-          <button
-            type="submit"
-            disabled={orderBusy}
-            className="h-11 w-full rounded-lg bg-forest px-4 text-sm font-semibold text-white transition-colors hover:bg-forest-deep disabled:opacity-60"
-          >
-            {orderBusy ? 'Checking…' : 'Request order (requires Supabase)'}
-          </button>
+          <Button type="submit" variant="primary" size="lg" loading={orderBusy} className="w-full">
+            Request order (requires Supabase)
+          </Button>
         ) : !isAuthenticated ? (
           <Link
             href="/auth/login"
-            className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-forest px-4 text-sm font-semibold text-white hover:bg-forest-deep"
+            className={buttonClasses({ variant: 'primary', size: 'lg', className: 'w-full' })}
           >
             Sign in to request order
           </Link>
         ) : (
-          <button
+          <Button
             type="submit"
-            disabled={orderBusy || product.status !== 'available'}
-            className="h-11 w-full rounded-lg bg-forest px-4 text-sm font-semibold text-white transition-colors hover:bg-forest-deep disabled:opacity-60"
+            variant="primary"
+            size="lg"
+            loading={orderBusy}
+            disabled={!available}
+            className="w-full"
           >
-            {orderBusy ? 'Submitting…' : 'Submit purchase request'}
-          </button>
+            Submit purchase request
+          </Button>
         )}
 
         {orderFeedback && (
-          <p className={orderFeedback.type === 'ok' ? 'text-xs font-medium text-forest' : 'text-xs font-medium text-red-700'}>
-            {orderFeedback.text}
-          </p>
+          <div
+            role={orderFeedback.type === 'ok' ? 'status' : 'alert'}
+            className={cn(
+              'flex items-start gap-2 border px-3.5 py-2.5 text-xs font-medium',
+              orderFeedback.type === 'ok'
+                ? 'border-forest/25 bg-cream text-forest'
+                : 'border-red-200 bg-red-50 text-red-800'
+            )}
+          >
+            {orderFeedback.type === 'ok' ? (
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            )}
+            <span>{orderFeedback.text}</span>
+          </div>
         )}
       </form>
 
@@ -268,35 +363,48 @@ export function ProductPurchasePanel({
           href={waLink}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-forest px-4 text-sm font-semibold text-forest transition-colors hover:bg-cream"
+          className={buttonClasses({ variant: 'outline', size: 'md', className: 'w-full' })}
         >
-          <MessageCircle className="h-4 w-4" />
+          <MessageCircle className="h-4 w-4" aria-hidden="true" />
           Enquire via WhatsApp
         </a>
       )}
 
-      <form onSubmit={handleEnquirySubmit} className="space-y-2.5 border-t border-line pt-4">
-        <p className="text-sm font-semibold text-ink">Ask seller a question</p>
+      <form onSubmit={handleEnquirySubmit} className="space-y-3 border-t border-line pt-5">
+        <label htmlFor="seller-enquiry" className="block font-display text-base font-semibold text-ink">
+          Ask seller a question
+        </label>
         <textarea
+          id="seller-enquiry"
           value={enquiryText}
           onChange={(e) => setEnquiryText(e.target.value)}
-          rows={2}
+          rows={3}
           required
-          placeholder="Ask about harvest date, bulk discounts, or transport..."
-          className="w-full rounded-lg border border-line p-3 text-sm text-ink focus:border-forest focus:outline-none"
+          placeholder="Ask about harvest date, bulk pricing, or transport options..."
+          className="w-full rounded-none border border-line-strong bg-ivory p-3.5 text-sm text-ink placeholder:text-muted/80 transition-colors focus:border-forest focus:bg-white focus:outline-none focus:ring-2 focus:ring-forest/15"
         />
-        <button
-          type="submit"
-          disabled={enquiryBusy}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-line bg-cream/60 px-4 text-sm font-medium text-forest transition-colors hover:bg-cream disabled:opacity-60"
-        >
-          <Send className="h-3.5 w-3.5" />
-          {enquiryBusy ? 'Sending…' : 'Send enquiry'}
-        </button>
+        <Button type="submit" variant="secondary" size="md" loading={enquiryBusy}>
+          <Send className="h-3.5 w-3.5" aria-hidden="true" />
+          Send enquiry
+        </Button>
+
         {enquiryFeedback && (
-          <p className={enquiryFeedback.type === 'ok' ? 'text-xs font-medium text-forest' : 'text-xs font-medium text-red-700'}>
-            {enquiryFeedback.text}
-          </p>
+          <div
+            role={enquiryFeedback.type === 'ok' ? 'status' : 'alert'}
+            className={cn(
+              'flex items-start gap-2 border px-3.5 py-2.5 text-xs font-medium',
+              enquiryFeedback.type === 'ok'
+                ? 'border-forest/25 bg-cream text-forest'
+                : 'border-red-200 bg-red-50 text-red-800'
+            )}
+          >
+            {enquiryFeedback.type === 'ok' ? (
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            )}
+            <span>{enquiryFeedback.text}</span>
+          </div>
         )}
       </form>
     </div>

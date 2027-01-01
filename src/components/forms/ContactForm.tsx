@@ -1,6 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import { AlertCircle, CheckCircle2, Send } from 'lucide-react';
+import { cn } from '@/lib/utils/format';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
 
 export function ContactForm() {
   const [name, setName] = useState('');
@@ -14,6 +18,15 @@ export function ContactForm() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setFeedback(null);
+
+    if (message.trim().length < 10) {
+      setFeedback({
+        type: 'err',
+        text: 'Please write at least 10 characters so our team can assist you properly.',
+      });
+      return;
+    }
+
     setBusy(true);
     try {
       const res = await fetch('/api/v1/contact', {
@@ -25,7 +38,7 @@ export function ContactForm() {
       if (!res.ok) {
         setFeedback({ type: 'err', text: json.error || 'Could not send message.' });
       } else {
-        setFeedback({ type: 'ok', text: json.message || 'Message received.' });
+        setFeedback({ type: 'ok', text: json.message || 'Message received. Thank you for reaching out.' });
         setName('');
         setEmail('');
         setPhone('');
@@ -40,76 +53,117 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-line bg-white p-6">
-      <h2 className="font-display text-xl font-semibold text-ink">Send a message</h2>
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-6 border border-line bg-white p-7 sm:p-9"
+    >
+      <div>
+        <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-ink sm:text-3xl">
+          Send a message
+        </h2>
+        <p className="mt-1.5 text-sm text-muted">
+          Messages are stored securely and reviewed by the Kigezi MarketLink team.
+        </p>
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="space-y-1 text-xs font-medium text-muted">
-          Full name
-          <input
+        <div className="space-y-1.5">
+          <label htmlFor="contact-name" className="text-xs font-semibold text-ink">
+            Full name
+          </label>
+          <Input
+            id="contact-name"
             type="text"
+            autoComplete="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
+            placeholder="Your full name"
             required
-            className="h-11 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
           />
-        </label>
-        <label className="space-y-1 text-xs font-medium text-muted">
-          Email address
-          <input
+        </div>
+        <div className="space-y-1.5">
+          <label htmlFor="contact-email" className="text-xs font-semibold text-ink">
+            Email address
+          </label>
+          <Input
+            id="contact-email"
             type="email"
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
             required
-            className="h-11 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
           />
-        </label>
+        </div>
       </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="space-y-1 text-xs font-medium text-muted">
-          Phone (optional)
-          <input
+        <div className="space-y-1.5">
+          <label htmlFor="contact-phone" className="text-xs font-semibold text-ink">
+            Phone (optional)
+          </label>
+          <Input
+            id="contact-phone"
             type="tel"
+            autoComplete="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="+256 7XX XXX XXX"
-            className="h-11 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
           />
-        </label>
-        <label className="space-y-1 text-xs font-medium text-muted">
-          Subject
-          <input
+        </div>
+        <div className="space-y-1.5">
+          <label htmlFor="contact-subject" className="text-xs font-semibold text-ink">
+            Subject
+          </label>
+          <Input
+            id="contact-subject"
             type="text"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
+            placeholder="How can we help?"
             required
-            className="h-11 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
           />
-        </label>
+        </div>
       </div>
-      <label className="block space-y-1 text-xs font-medium text-muted">
-        Message
+
+      <div className="space-y-1.5">
+        <label htmlFor="contact-message" className="text-xs font-semibold text-ink">
+          Message
+        </label>
         <textarea
+          id="contact-message"
           rows={5}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           required
           minLength={10}
-          className="w-full rounded-lg border border-line p-3 text-sm text-ink focus:border-forest focus:outline-none"
+          placeholder="Share details about your produce, business profile, or enquiry..."
+          className="w-full rounded-none border border-line-strong bg-ivory p-3.5 text-sm text-ink placeholder:text-muted/80 transition-colors focus:border-forest focus:bg-white focus:outline-none focus:ring-2 focus:ring-forest/15"
         />
-      </label>
+      </div>
 
-      <button
-        type="submit"
-        disabled={busy}
-        className="h-11 rounded-lg bg-forest px-6 text-sm font-semibold text-white transition-colors hover:bg-forest-deep disabled:opacity-60"
-      >
-        {busy ? 'Sending…' : 'Submit enquiry'}
-      </button>
+      <Button type="submit" variant="primary" size="lg" loading={busy}>
+        <Send className="h-4 w-4" aria-hidden="true" />
+        Submit enquiry
+      </Button>
 
       {feedback && (
-        <p className={feedback.type === 'ok' ? 'text-sm font-medium text-forest' : 'text-sm font-medium text-red-700'}>
-          {feedback.text}
-        </p>
+        <div
+          role={feedback.type === 'ok' ? 'status' : 'alert'}
+          className={cn(
+            'flex items-start gap-2.5 border px-4 py-3 text-sm font-medium',
+            feedback.type === 'ok'
+              ? 'border-forest/25 bg-cream text-forest'
+              : 'border-red-200 bg-red-50 text-red-800'
+          )}
+        >
+          {feedback.type === 'ok' ? (
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          ) : (
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          )}
+          <span>{feedback.text}</span>
+        </div>
       )}
     </form>
   );

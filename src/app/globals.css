@@ -1,37 +1,69 @@
 @import "tailwindcss";
 
 @theme inline {
+  /* Kigezi MarketLink palette paired with Durable warm ivory ground */
+  --color-ivory: #FEFCFB;
+  --color-cream: #F8F5E9;
+  --color-cream-deep: #EFEADF;
+  --color-stone: #F2EFE6;
+  --color-surface: #F7F5EF;
+
   --color-forest: #174B32;
   --color-forest-deep: #0F3523;
-  --color-cream: #F8F5E9;
+  --color-forest-soft: #215E40;
   --color-gold: #F2BD45;
+  --color-gold-deep: #D9A228;
   --color-lime: #A7C957;
-  --color-ink: #10241A;
-  --color-muted: #4E6257;
-  --color-line: #DFE6E0;
-  --font-display: var(--font-bricolage), "Bricolage Grotesque", system-ui, sans-serif;
+  --color-lime-soft: #EAF2D6;
+
+  /* Neutral inks & crisp editorial hairlines */
+  --color-ink: #101D17;
+  --color-ink-soft: #21322A;
+  --color-muted: #4A5A52;
+  --color-line: #D7DDD8;
+  --color-line-strong: #B9C4BC;
+
+  /* Typography — Schibsted Grotesk display (matches Durable reference) */
+  --font-display: var(--font-schibsted), "Schibsted Grotesk", system-ui, sans-serif;
   --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+
+  /* Subtle editorial elevation */
+  --shadow-card: 0 1px 0 rgba(16, 29, 23, 0.04);
+  --shadow-card-hover: 0 16px 32px rgba(15, 53, 35, 0.09);
+  --shadow-header: 0 1px 0 rgba(215, 221, 216, 0.95);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #ffffff;
-    color: #10241a;
+    background-color: #fefcfb;
+    color: #101d17;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #ffffff;
-    color: #10241a;
+    background-color: #fefcfb;
+    color: #101d17;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
     text-wrap: balance;
+    letter-spacing: -0.025em;
+  }
+
+  h1 {
+    letter-spacing: -0.035em;
+  }
+
+  ::selection {
+    background-color: #f2bd45;
+    color: #101d17;
   }
 
   :focus-visible {
@@ -42,4 +74,75 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Signature Durable editorial sliding underline link */
+.editorial-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-block: 0.25rem;
+}
+
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.editorial-link:hover::after,
+.editorial-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Subtle horizontal shimmer skeleton */
+@keyframes kigezi-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #f2efe6 25%, #e6e1d3 50%, #f2efe6 75%);
+  background-size: 200% 100%;
+  animation: kigezi-shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .skeleton-shimmer {
+    animation: none;
+    background: #f2efe6;
+  }
+  .editorial-link::after {
+    transition: none;
+  }
+}
+
+.bg-forest-mesh {
+  background-image:
+    radial-gradient(at 15% 15%, rgba(167, 201, 87, 0.14) 0px, transparent 55%),
+    radial-gradient(at 88% 90%, rgba(242, 189, 69, 0.15) 0px, transparent 50%);
 }

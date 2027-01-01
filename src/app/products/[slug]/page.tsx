@@ -1,15 +1,16 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { ArrowLeft } from 'lucide-react';
+import { Calendar, ChevronRight, MapPin, ShieldCheck, Tag } from 'lucide-react';
 import { getServerSession } from '@/lib/auth/session';
 import { getProductBySlug } from '@/lib/services/marketplace';
 import { resolveImageUrl } from '@/lib/services/storage';
-import { formatDate } from '@/lib/utils/format';
+import { formatDate, formatNumber, formatUGX } from '@/lib/utils/format';
 import { DemoBanner } from '@/components/ui/DemoBanner';
-import { SafeImage } from '@/components/ui/SafeImage';
 import { ProductCard } from '@/components/marketplace/ProductCard';
+import { ProductImageGallery } from '@/components/products/ProductImageGallery';
 import { ProductPurchasePanel } from '@/components/products/ProductPurchasePanel';
+import { Reveal, StaggerGrid, StaggerItem } from '@/components/ui/Reveal';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,71 +41,146 @@ export default async function ProductDetailPage({
 
   if (!product) notFound();
 
-  const mainImage = resolveImageUrl(product.images?.[0]?.storage_path, 'product-images');
+  const galleryImages = (product.images ?? []).map((img) => ({
+    id: img.id,
+    url: resolveImageUrl(img.storage_path, 'product-images'),
+    alt: img.alt_text || product.name,
+  }));
+
+  const locationText = product.location
+    ? `${product.location.town}, ${product.location.district}`
+    : 'Kigezi Region';
 
   return (
     <div>
       <DemoBanner source={source} />
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <Link
-          href="/marketplace"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-forest"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Marketplace
-        </Link>
 
-        <div className="mt-6 grid gap-10 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-7">
-            <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl border border-line bg-cream">
-              <SafeImage
-                src={mainImage}
-                alt={product.images?.[0]?.alt_text || product.name}
-                priority
-              />
-            </div>
+      <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+          <Link href="/" className="editorial-link hover:text-forest">
+            Home
+          </Link>
+          <ChevronRight className="h-3.5 w-3.5 text-line-strong" aria-hidden="true" />
+          <Link href="/marketplace" className="editorial-link hover:text-forest">
+            Marketplace
+          </Link>
+          {product.category && (
+            <>
+              <ChevronRight className="h-3.5 w-3.5 text-line-strong" aria-hidden="true" />
+              <Link
+                href={`/marketplace?category=${encodeURIComponent(product.category.slug)}`}
+                className="editorial-link hover:text-forest"
+              >
+                {product.category.name}
+              </Link>
+            </>
+          )}
+          <ChevronRight className="h-3.5 w-3.5 text-line-strong" aria-hidden="true" />
+          <span className="font-semibold text-ink truncate max-w-[200px] sm:max-w-xs">
+            {product.name}
+          </span>
+        </nav>
 
-            {product.images && product.images.length > 1 && (
-              <div className="grid grid-cols-4 gap-3">
-                {product.images.map((img) => (
-                  <div
-                    key={img.id}
-                    className="aspect-[4/3] overflow-hidden rounded-lg border border-line bg-cream"
-                  >
-                    <SafeImage
-                      src={resolveImageUrl(img.storage_path, 'product-images')}
-                      alt={img.alt_text || product.name}
-                    />
+        {/* Mobile-first header */}
+        <div className="mt-5 lg:hidden">
+          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-forest">
+            {product.category?.name || 'Produce'} · {locationText}
+          </p>
+          <h1 className="mt-1.5 font-display text-3xl font-medium leading-tight tracking-[-0.03em] text-ink">
+            {product.name}
+          </h1>
+          <p className="mt-2 font-mono text-2xl font-semibold text-forest tabular-nums">
+            {formatUGX(product.price)}
+            <span className="font-sans text-sm font-normal text-muted"> / {product.unit}</span>
+          </p>
+        </div>
+
+        <div className="mt-7 grid gap-10 lg:grid-cols-12 lg:items-start">
+          <div className="space-y-8 lg:col-span-7">
+            <ProductImageGallery images={galleryImages} productName={product.name} />
+
+            <Reveal className="space-y-6 border-t border-line pt-7">
+              <div className="hidden lg:block">
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-forest">
+                  {product.category?.name || 'Produce'} · {locationText}
+                  {product.is_demo ? ' · Demo listing' : ''}
+                </p>
+                <h1 className="mt-2 font-display text-[clamp(2rem,3.4vw,3rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
+                  {product.name}
+                </h1>
+              </div>
+
+              <div className="space-y-2">
+                <h2 className="font-display text-lg font-semibold text-ink">
+                  Product description
+                </h2>
+                <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-[15px] whitespace-pre-line">
+                  {product.description}
+                </p>
+              </div>
+
+              {/* Hairline-divided specification strip matching Durable's story notes */}
+              <dl className="grid border-y border-line sm:grid-cols-3 text-sm">
+                <div className="py-5 sm:pr-6 sm:border-r sm:border-line">
+                  <dt className="flex items-center gap-1.5 text-xs text-muted">
+                    <Tag className="h-3.5 w-3.5 text-forest" aria-hidden="true" />
+                    Unit &amp; Min. Order
+                  </dt>
+                  <dd className="mt-1.5 font-display text-lg font-semibold text-ink tabular-nums">
+                    {formatNumber(Math.max(1, product.minimum_order_quantity || 1))} {product.unit}
+                  </dd>
+                </div>
+                <div className="border-t border-line py-5 sm:border-t-0 sm:px-6 sm:border-r sm:border-line">
+                  <dt className="flex items-center gap-1.5 text-xs text-muted">
+                    <MapPin className="h-3.5 w-3.5 text-forest" aria-hidden="true" />
+                    Source Location
+                  </dt>
+                  <dd className="mt-1.5 font-display text-lg font-semibold text-ink">
+                    {locationText}
+                  </dd>
+                </div>
+                <div className="border-t border-line py-5 sm:border-t-0 sm:pl-6">
+                  <dt className="flex items-center gap-1.5 text-xs text-muted">
+                    <Calendar className="h-3.5 w-3.5 text-forest" aria-hidden="true" />
+                    Last Updated
+                  </dt>
+                  <dd className="mt-1.5 font-display text-lg font-semibold text-ink">
+                    {formatDate(product.updated_at)}
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="bg-stone p-6">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted">
+                      Listed by
+                    </p>
+                    <p className="mt-1 flex items-center gap-1.5 font-display text-xl font-semibold text-ink">
+                      {product.seller?.full_name || 'Local Seller'}
+                      {product.seller?.seller_verification_status === 'verified' && (
+                        <ShieldCheck className="h-4 w-4 text-forest shrink-0" aria-hidden="true" />
+                      )}
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted">
+                      {product.seller?.town && product.seller?.district
+                        ? `${product.seller.town}, ${product.seller.district}`
+                        : locationText}{' '}
+                      ·{' '}
+                      {product.seller?.seller_verification_status === 'verified'
+                        ? 'Verified seller'
+                        : 'Verification pending'}
+                    </p>
                   </div>
-                ))}
+                  <Link
+                    href="/businesses"
+                    className="editorial-link text-xs font-semibold text-forest whitespace-nowrap shrink-0"
+                  >
+                    Browse local directory
+                  </Link>
+                </div>
               </div>
-            )}
-
-            <div className="space-y-3 border-t border-line pt-6">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-                <span>{product.category?.name || 'Produce'}</span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  {product.location
-                    ? `${product.location.town}, ${product.location.district}`
-                    : 'Kigezi'}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>Updated {formatDate(product.updated_at)}</span>
-                {product.is_demo && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-semibold text-forest">Demo listing</span>
-                  </>
-                )}
-              </div>
-              <h1 className="font-display text-3xl font-bold tracking-tight text-ink">
-                {product.name}
-              </h1>
-              <p className="max-w-2xl text-base leading-relaxed text-muted">
-                {product.description}
-              </p>
-            </div>
+            </Reveal>
           </div>
 
           <div className="lg:col-span-5">
@@ -119,13 +195,30 @@ export default async function ProductDetailPage({
         </div>
 
         {related.length > 0 && (
-          <section className="mt-16 border-t border-line pt-12">
-            <h2 className="font-display text-2xl font-bold text-ink">Related produce</h2>
-            <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <section className="mt-20 border-t border-line pt-14">
+            <Reveal className="flex items-end justify-between gap-4">
+              <div>
+                <h2 className="font-display text-3xl font-medium tracking-[-0.03em] text-ink">
+                  Related produce
+                </h2>
+                <p className="mt-1 text-sm text-muted">
+                  More approved listings from the Kigezi marketplace.
+                </p>
+              </div>
+              <Link
+                href="/marketplace"
+                className="editorial-link text-sm font-semibold text-ink hover:text-forest whitespace-nowrap shrink-0"
+              >
+                View all
+              </Link>
+            </Reveal>
+            <StaggerGrid className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((item) => (
-                <ProductCard key={item.id} product={item} />
+                <StaggerItem key={item.id} className="h-full">
+                  <ProductCard product={item} />
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerGrid>
           </section>
         )}
       </div>

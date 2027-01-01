@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from('contact_messages')
     .insert({
       name: parsed.data.name,
@@ -45,14 +45,15 @@ export async function POST(request: NextRequest) {
       subject: parsed.data.subject,
       message: parsed.data.message,
       status: 'new',
-    })
-    .select('id, created_at')
-    .single();
+    });
 
   if (error) {
     console.error('[api/v1/contact POST]', error.message);
     return NextResponse.json({ error: 'Could not save your message right now.' }, { status: 500 });
   }
 
-  return NextResponse.json({ message: 'Message received. Thank you for contacting Kigezi MarketLink.', id: data.id }, { status: 201 });
+  return NextResponse.json(
+    { message: 'Message received. Thank you for contacting Kigezi MarketLink.' },
+    { status: 201 }
+  );
 }

@@ -1,15 +1,22 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { useEffect, useState, useTransition } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, ChevronLeft, ChevronRight, Search, SlidersHorizontal, Sprout, X } from 'lucide-react';
 import type { LocationItem, PaginatedResult, Product, ProductCategory } from '@/types/database';
 import { ProductCard } from '@/components/marketplace/ProductCard';
+import { ProductCardSkeleton } from '@/components/ui/Skeleton';
+import { Button, buttonClasses } from '@/components/ui/Button';
+import { Select } from '@/components/ui/Input';
 import { cn } from '@/lib/utils/format';
 
 interface MarketplaceExplorerProps {
   initialData: PaginatedResult<Product>;
   categories: ProductCategory[];
+  categoryCounts: Record<string, number>;
+  totalAvailable: number;
   locations: LocationItem[];
   initialFilters: {
     search: string;
@@ -23,19 +30,35 @@ interface MarketplaceExplorerProps {
 export function MarketplaceExplorer({
   initialData,
   categories,
+  categoryCounts,
+  totalAvailable,
   locations,
   initialFilters,
 }: MarketplaceExplorerProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const prefersReduced = useReducedMotion();
+  const [isPending, startTransition] = useTransition();
   const [searchText, setSearchText] = useState(initialFilters.search);
 
+  useEffect(() => {
+    setSearchText(initialFilters.search);
+  }, [initialFilters.search]);
+
   const uniqueDistricts = Array.from(new Set(locations.map((l) => l.district))).sort();
+  const hasActiveFilters =
+    Boolean(initialFilters.search) ||
+    initialFilters.category !== 'all' ||
+    initialFilters.district !== 'all' ||
+    initialFilters.availability !== 'available' ||
+    initialFilters.sort !== 'newest';
 
   function updateQuery(patch: Record<string, string | null>) {
     const next = new URLSearchParams(searchParams.toString());
     for (const [k, v] of Object.entries(patch)) {
-      if (!v || v === 'all') {
+      if (!v || (k !== 'availability' && v === 'all')) {
+        next.delete(k);
+      } else if (k === 'availability' && v === 'available') {
         next.delete(k);
       } else {
         next.set(k, v);
@@ -44,7 +67,17 @@ export function MarketplaceExplorer({
     if (!('page' in patch)) {
       next.delete('page');
     }
-    router.push(`/marketplace?${next.toString()}`);
+    const qs = next.toString();
+    startTransition(() => {
+      router.push(qs ? `/marketplace?${qs}` : '/marketplace');
+    });
+  }
+
+  function resetAll() {
+    setSearchText('');
+    startTransition(() => {
+      router.push('/marketplace');
+    });
   }
 
   function handleSearchSubmit(e: React.FormEvent) {
@@ -52,166 +85,272 @@ export function MarketplaceExplorer({
     updateQuery({ search: searchText.trim() || null });
   }
 
+  const catalogEmptyWithoutFilters =
+    initialData.items.length === 0 && !hasActiveFilters && totalAvailable === 0;
+
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col gap-4 rounded-xl border border-line bg-cream/50 p-4 sm:p-5">
+    <div className="space-y-10">
+      {/* Sharp architectural filter bar matching Durable reference */}
+      <div className="border-y border-line bg-cream/65 p-5 sm:p-6 space-y-5">
         <form onSubmit={handleSearchSubmit} className="flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+              aria-hidden="true"
+            />
             <input
               type="search"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               placeholder="Search Irish potatoes, climbing beans, honey, tomatoes..."
               aria-label="Search marketplace products"
-              className="h-11 w-full rounded-lg border border-line bg-white pl-10 pr-4 text-sm text-ink placeholder:text-muted focus:border-forest focus:outline-none"
+              className="h-12 w-full rounded-none border border-line-strong bg-ivory pl-10 pr-10 text-sm text-ink placeholder:text-muted/85 transition-colors focus:border-forest focus:bg-white focus:outline-none focus:ring-2 focus:ring-forest/15"
             />
+            {searchText && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchText('');
+                  if (initialFilters.search) updateQuery({ search: null });
+                }}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-ink cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
           </div>
-          <button
-            type="submit"
-            className="h-11 rounded-lg bg-forest px-6 text-sm font-semibold text-white transition-colors hover:bg-forest-deep whitespace-nowrap shrink-0"
-          >
+          <Button type="submit" variant="primary" size="lg" loading={isPending} className="h-12 px-8">
             Search
-          </button>
+          </Button>
         </form>
 
         <div className="flex flex-wrap items-center gap-3 text-sm">
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted">
-            <SlidersHorizontal className="h-3.5 w-3.5" />
-            Filter:
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+            Filter
           </span>
 
-          <select
+          <Select
             value={initialFilters.district}
             onChange={(e) => updateQuery({ district: e.target.value })}
             aria-label="Filter by district"
-            className="h-9 rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-forest focus:outline-none"
+            className="h-10 w-auto min-w-[170px] px-3 text-xs sm:text-sm"
           >
             <option value="all">All Kigezi Districts</option>
             {uniqueDistricts.map((d) => (
-              <option key={d} value={d}>{d}</option>
+              <option key={d} value={d}>
+                {d}
+              </option>
             ))}
-          </select>
+          </Select>
 
-          <select
+          <Select
             value={initialFilters.sort}
             onChange={(e) => updateQuery({ sort: e.target.value })}
             aria-label="Sort products"
-            className="h-9 rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-forest focus:outline-none"
+            className="h-10 w-auto min-w-[170px] px-3 text-xs sm:text-sm"
           >
             <option value="newest">Newest listings</option>
             <option value="price_asc">Price: Low to High</option>
             <option value="price_desc">Price: High to Low</option>
-          </select>
+          </Select>
 
-          <select
+          <Select
             value={initialFilters.availability}
             onChange={(e) => updateQuery({ availability: e.target.value })}
             aria-label="Filter by availability"
-            className="h-9 rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-forest focus:outline-none"
+            className="h-10 w-auto min-w-[170px] px-3 text-xs sm:text-sm"
           >
             <option value="available">Available now</option>
             <option value="all">Include out of stock</option>
-          </select>
+          </Select>
 
-          {(initialFilters.search || initialFilters.category !== 'all' || initialFilters.district !== 'all') && (
+          {hasActiveFilters && (
             <button
               type="button"
-              onClick={() => {
-                setSearchText('');
-                router.push('/marketplace');
-              }}
-              className="text-xs font-medium text-forest underline underline-offset-4 hover:text-forest-deep"
+              onClick={resetAll}
+              className="editorial-link ml-auto text-xs font-semibold text-forest hover:text-forest-deep whitespace-nowrap shrink-0 cursor-pointer"
             >
               Reset filters
             </button>
           )}
         </div>
 
-        <div className="flex flex-wrap gap-1.5 border-t border-line pt-3">
+        {/* Category segmented navigation with real Supabase counts */}
+        <div
+          role="tablist"
+          aria-label="Product categories"
+          className="flex gap-1.5 overflow-x-auto border-t border-line pt-4 pb-1 -mx-1 px-1"
+        >
           <button
             type="button"
+            role="tab"
+            aria-selected={initialFilters.category === 'all'}
             onClick={() => updateQuery({ category: 'all' })}
             className={cn(
-              'rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0',
+              'inline-flex h-9 items-center gap-2 rounded-none px-3.5 text-xs font-semibold transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer',
               initialFilters.category === 'all'
                 ? 'bg-forest text-white'
-                : 'bg-white text-muted hover:text-forest border border-line'
+                : 'border border-line bg-ivory text-ink hover:border-forest hover:text-forest'
             )}
           >
-            All Categories
-          </button>
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => updateQuery({ category: cat.slug })}
+            <span>All Categories</span>
+            <span
               className={cn(
-                'rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0',
-                initialFilters.category === cat.slug
-                  ? 'bg-forest text-white'
-                  : 'bg-white text-muted hover:text-forest border border-line'
+                'font-mono text-[11px] tabular-nums',
+                initialFilters.category === 'all' ? 'text-white/80' : 'text-muted'
               )}
             >
-              {cat.name}
-            </button>
-          ))}
+              {totalAvailable}
+            </span>
+          </button>
+          {categories.map((cat) => {
+            const active = initialFilters.category === cat.slug;
+            const count = categoryCounts[cat.slug] ?? 0;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => updateQuery({ category: cat.slug })}
+                className={cn(
+                  'inline-flex h-9 items-center gap-2 rounded-none px-3.5 text-xs font-semibold transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer',
+                  active
+                    ? 'bg-forest text-white'
+                    : 'border border-line bg-ivory text-ink hover:border-forest hover:text-forest'
+                )}
+              >
+                <span>{cat.name}</span>
+                <span
+                  className={cn(
+                    'font-mono text-[11px] tabular-nums',
+                    active ? 'text-white/80' : 'text-muted'
+                  )}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="flex items-center justify-between text-sm text-muted">
+      {/* Results count */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
         <p className="tabular-nums">
-          Showing {initialData.items.length} of {initialData.total} listing{initialData.total === 1 ? '' : 's'}
+          {isPending
+            ? 'Updating results…'
+            : `Showing ${initialData.items.length} of ${initialData.total} listing${
+                initialData.total === 1 ? '' : 's'
+              }`}
           {initialData.source === 'demo' ? ' · Demonstration catalog' : ''}
         </p>
+        {initialFilters.search && (
+          <p className="text-xs text-ink">
+            Search query: <span className="font-semibold">&ldquo;{initialFilters.search}&rdquo;</span>
+          </p>
+        )}
       </div>
 
-      {initialData.items.length === 0 ? (
-        <div className="rounded-xl border border-line bg-cream/40 px-6 py-16 text-center">
-          <h2 className="font-display text-xl font-semibold text-ink">No matching products found</h2>
-          <p className="mt-2 text-sm text-muted">
-            Try clearing one of your filters or searching with a broader produce name.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setSearchText('');
-              router.push('/marketplace');
-            }}
-            className="mt-5 rounded-lg bg-forest px-5 py-2.5 text-sm font-semibold text-white hover:bg-forest-deep"
-          >
-            Browse all produce
-          </button>
-        </div>
-      ) : (
+      {/* Grid / Loading / Empty state */}
+      {isPending ? (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {initialData.items.map((product) => (
-            <ProductCard key={product.id} product={product} />
+          {Array.from({ length: 6 }).map((_, i) => (
+            <ProductCardSkeleton key={i} />
           ))}
         </div>
+      ) : initialData.items.length === 0 ? (
+        <motion.div
+          initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28 }}
+          className="border border-line bg-stone/65 px-6 py-16 text-center"
+        >
+          <span className="mx-auto inline-flex h-12 w-12 items-center justify-center bg-ivory border border-line text-forest">
+            <Sprout className="h-6 w-6" aria-hidden="true" />
+          </span>
+          <h2 className="mt-5 font-display text-2xl font-medium tracking-[-0.02em] text-ink sm:text-3xl">
+            {catalogEmptyWithoutFilters
+              ? 'No approved produce listings published yet'
+              : 'No matching produce found'}
+          </h2>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
+            {catalogEmptyWithoutFilters
+              ? 'The live marketplace is connected and ready for Kigezi farmers, wholesalers, and suppliers to list their first harvests in UGX.'
+              : 'Try broadening your search terms, switching districts, or resetting the active filters to view all available listings.'}
+          </p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            {catalogEmptyWithoutFilters ? (
+              <>
+                <Link
+                  href="/dashboard/seller"
+                  className={buttonClasses({ variant: 'primary', size: 'md' })}
+                >
+                  List your produce
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/businesses"
+                  className={buttonClasses({ variant: 'outline', size: 'md' })}
+                >
+                  Explore businesses
+                </Link>
+              </>
+            ) : (
+              <Button type="button" variant="primary" size="md" onClick={resetAll}>
+                Browse all produce
+              </Button>
+            )}
+          </div>
+        </motion.div>
+      ) : (
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={`${initialFilters.category}-${initialFilters.district}-${initialFilters.sort}-${initialFilters.availability}-${initialFilters.search}-${initialData.page}`}
+            initial={prefersReduced ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReduced ? undefined : { opacity: 0 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+          >
+            {initialData.items.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </motion.div>
+        </AnimatePresence>
       )}
 
       {initialData.totalPages > 1 && (
-        <nav aria-label="Pagination" className="flex items-center justify-center gap-2 pt-4">
-          <button
+        <nav
+          aria-label="Marketplace pagination"
+          className="flex items-center justify-center gap-3 border-t border-line pt-8"
+        >
+          <Button
             type="button"
-            disabled={initialData.page <= 1}
+            variant="outline"
+            size="sm"
+            disabled={initialData.page <= 1 || isPending}
             onClick={() => updateQuery({ page: String(initialData.page - 1) })}
-            className="rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink disabled:opacity-40 hover:bg-cream"
           >
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             Previous
-          </button>
-          <span className="px-3 text-sm text-muted tabular-nums">
-            Page {initialData.page} of {initialData.totalPages}
+          </Button>
+          <span className="px-4 text-sm text-muted tabular-nums">
+            Page <strong className="text-ink">{initialData.page}</strong> of{' '}
+            <strong className="text-ink">{initialData.totalPages}</strong>
           </span>
-          <button
+          <Button
             type="button"
-            disabled={initialData.page >= initialData.totalPages}
+            variant="outline"
+            size="sm"
+            disabled={initialData.page >= initialData.totalPages || isPending}
             onClick={() => updateQuery({ page: String(initialData.page + 1) })}
-            className="rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink disabled:opacity-40 hover:bg-cream"
           >
             Next
-          </button>
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </Button>
         </nav>
       )}
     </div>

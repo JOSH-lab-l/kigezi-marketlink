@@ -1,8 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import type { AdvertisingPackage } from '@/types/database';
-import { formatUGX } from '@/lib/utils/format';
+import { cn, formatUGX } from '@/lib/utils/format';
+import { Button } from '@/components/ui/Button';
+import { Input, Select } from '@/components/ui/Input';
 
 interface CampaignApplicationFormProps {
   packages: AdvertisingPackage[];
@@ -51,74 +54,100 @@ export function CampaignApplicationForm({ packages }: CampaignApplicationFormPro
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-line bg-white p-6">
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-6 border border-line bg-white p-6 sm:p-8 lg:p-10"
+    >
       <div>
-        <h2 className="font-display text-xl font-semibold text-ink">Apply for an advertising campaign</h2>
-        <p className="mt-1 text-sm text-muted">
-          Campaigns are reviewed by an administrator. Subscriptions are never marked paid automatically without verified payment.
+        <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-ink sm:text-3xl">
+          Apply for an advertising campaign
+        </h2>
+        <p className="mt-1.5 text-sm text-muted">
+          You must be signed in to submit a campaign application. Subscriptions are never marked paid automatically without verified confirmation.
         </p>
       </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="space-y-1 text-xs font-medium text-muted">
-          Campaign name
-          <input
+        <div className="space-y-1.5">
+          <label htmlFor="ad-campaign-name" className="text-xs font-semibold text-ink">
+            Campaign name
+          </label>
+          <Input
+            id="ad-campaign-name"
             type="text"
             value={campaignName}
             onChange={(e) => setCampaignName(e.target.value)}
             required
             placeholder="e.g., Seasonal Irish Potato Supply"
-            className="h-11 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
           />
-        </label>
-        <label className="space-y-1 text-xs font-medium text-muted">
-          Package
-          <select
+        </div>
+        <div className="space-y-1.5">
+          <label htmlFor="ad-package" className="text-xs font-semibold text-ink">
+            Package
+          </label>
+          <Select
+            id="ad-package"
             value={packageId}
             onChange={(e) => setPackageId(e.target.value)}
             required
-            className="h-11 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-forest focus:outline-none"
           >
             {packages.map((pkg) => (
               <option key={pkg.id} value={pkg.id}>
                 {pkg.name} — {formatUGX(pkg.monthly_price)}/month
               </option>
             ))}
-          </select>
-        </label>
+          </Select>
+        </div>
       </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="space-y-1 text-xs font-medium text-muted">
-          Destination URL (optional)
-          <input
+        <div className="space-y-1.5">
+          <label htmlFor="ad-target-url" className="text-xs font-semibold text-ink">
+            Destination URL (optional)
+          </label>
+          <Input
+            id="ad-target-url"
             type="text"
             value={targetUrl}
             onChange={(e) => setTargetUrl(e.target.value)}
             placeholder="/businesses/your-business"
-            className="h-11 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
           />
-        </label>
-        <label className="space-y-1 text-xs font-medium text-muted">
-          Manual payment reference (optional)
-          <input
+        </div>
+        <div className="space-y-1.5">
+          <label htmlFor="ad-payment-ref" className="text-xs font-semibold text-ink">
+            Manual payment reference (optional)
+          </label>
+          <Input
+            id="ad-payment-ref"
             type="text"
             value={paymentReference}
             onChange={(e) => setPaymentReference(e.target.value)}
             placeholder="Leave blank if unpaid"
-            className="h-11 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-forest focus:outline-none"
           />
-        </label>
+        </div>
       </div>
-      <button
-        type="submit"
-        disabled={busy}
-        className="h-11 rounded-lg bg-forest px-6 text-sm font-semibold text-white transition-colors hover:bg-forest-deep disabled:opacity-60"
-      >
-        {busy ? 'Submitting…' : 'Submit campaign application'}
-      </button>
+
+      <Button type="submit" variant="primary" size="lg" loading={busy}>
+        Submit campaign application
+      </Button>
+
       {feedback && (
-        <p className={feedback.type === 'ok' ? 'text-sm font-medium text-forest' : 'text-sm font-medium text-red-700'}>
-          {feedback.text}
-        </p>
+        <div
+          role={feedback.type === 'ok' ? 'status' : 'alert'}
+          className={cn(
+            'flex items-start gap-2.5 border px-4 py-3 text-sm font-medium',
+            feedback.type === 'ok'
+              ? 'border-forest/25 bg-cream text-forest'
+              : 'border-red-200 bg-red-50 text-red-800'
+          )}
+        >
+          {feedback.type === 'ok' ? (
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          ) : (
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          )}
+          <span>{feedback.text}</span>
+        </div>
       )}
     </form>
   );

@@ -1,69 +1,95 @@
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { getPublicContactConfig } from '@/lib/supabase/config';
+import { BrandLogo } from '@/components/layout/BrandLogo';
+import { buttonClasses } from '@/components/ui/Button';
 
 export function SiteFooter() {
   const contact = getPublicContactConfig();
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-line bg-cream/60 text-ink">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-4">
-          <div className="space-y-3 md:col-span-1">
-            <p className="font-display text-lg font-bold tracking-tight text-forest">
-              Kigezi MarketLink
+    <footer className="bg-forest-deep text-ivory">
+      <div className="mx-auto max-w-[1440px] px-4 pt-16 pb-8 sm:px-6 lg:px-8">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr] lg:gap-12">
+          <div className="space-y-4 sm:col-span-2 lg:col-span-1">
+            <Link
+              href="/"
+              className="inline-flex focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
+            >
+              <BrandLogo tone="light" />
+            </Link>
+            <p className="max-w-[340px] text-sm leading-relaxed text-ivory/75">
+              Connecting Kigezi businesses to customers through AI. Starting in Kabale, with the wider region in mind.
             </p>
-            <p className="text-sm leading-relaxed text-muted">
-              Connecting Kigezi Businesses to Customers Through AI.
-            </p>
-            <p className="text-xs text-muted">{contact.address}</p>
+            <div className="pt-1">
+              <Link
+                href="/contact"
+                className={buttonClasses({ variant: 'gold', size: 'md' })}
+              >
+                Send us an enquiry
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
 
-          <div className="space-y-2.5 text-sm">
-            <p className="font-semibold text-ink">Marketplace</p>
-            <ul className="space-y-2 text-muted">
-              <li><Link href="/marketplace" className="hover:text-forest">Browse Produce</Link></li>
-              <li><Link href="/businesses" className="hover:text-forest">Business Directory</Link></li>
-              <li><Link href="/ask-kigezi" className="hover:text-forest">Ask Kigezi AI</Link></li>
-              <li><Link href="/dashboard/seller" className="hover:text-forest">Sell With Us</Link></li>
-            </ul>
+          <div>
+            <h2 className="font-display text-[15px] font-semibold tracking-normal text-ivory">
+              Explore
+            </h2>
+            <nav aria-label="Footer navigation" className="mt-4 flex flex-col items-start gap-2 text-sm text-ivory/80">
+              <Link href="/marketplace" className="editorial-link hover:text-gold">
+                Marketplace
+              </Link>
+              <Link href="/businesses" className="editorial-link hover:text-gold">
+                Business directory
+              </Link>
+              <Link href="/advertising" className="editorial-link hover:text-gold">
+                Advertise
+              </Link>
+              <Link href="/ask-kigezi" className="editorial-link hover:text-gold">
+                Ask Kigezi AI
+              </Link>
+              <Link href="/about" className="editorial-link hover:text-gold">
+                About
+              </Link>
+            </nav>
           </div>
 
-          <div className="space-y-2.5 text-sm">
-            <p className="font-semibold text-ink">Company</p>
-            <ul className="space-y-2 text-muted">
-              <li><Link href="/advertising" className="hover:text-forest">Advertising Packages</Link></li>
-              <li><Link href="/about" className="hover:text-forest">About Us</Link></li>
-              <li><Link href="/contact" className="hover:text-forest">Contact Support</Link></li>
-              <li><Link href="/auth/register" className="hover:text-forest">Create Account</Link></li>
-            </ul>
-          </div>
-
-          <div className="space-y-2.5 text-sm">
-            <p className="font-semibold text-ink">Contact &amp; Legal</p>
-            <ul className="space-y-2 text-muted">
-              <li>
-                {contact.phone ? (
-                  <a href={`tel:${contact.phone}`} className="hover:text-forest tabular-nums">{contact.phone}</a>
-                ) : (
-                  <span>Phone: configured via env</span>
-                )}
-              </li>
-              <li>
-                {contact.email ? (
-                  <a href={`mailto:${contact.email}`} className="hover:text-forest">{contact.email}</a>
-                ) : (
-                  <span>Email: configured via env</span>
-                )}
-              </li>
-              <li><Link href="/privacy" className="hover:text-forest">Privacy Policy</Link></li>
-              <li><Link href="/terms" className="hover:text-forest">Terms of Use</Link></li>
-            </ul>
+          <div>
+            <h2 className="font-display text-[15px] font-semibold tracking-normal text-ivory">
+              Get in touch
+            </h2>
+            <div className="mt-4 flex flex-col items-start gap-2.5 text-sm text-ivory/80">
+              <p>{contact.address}</p>
+              {contact.phone ? (
+                <a href={`tel:${contact.phone}`} className="editorial-link tabular-nums hover:text-gold">
+                  {contact.phone}
+                </a>
+              ) : (
+                <Link href="/contact" className="editorial-link hover:text-gold">
+                  Contact support form
+                </Link>
+              )}
+              {contact.email && (
+                <a href={`mailto:${contact.email}`} className="editorial-link hover:text-gold break-all">
+                  {contact.email}
+                </a>
+              )}
+              <div className="mt-2 flex flex-wrap gap-4 pt-2 text-xs text-ivory/65">
+                <Link href="/privacy" className="editorial-link hover:text-ivory">
+                  Privacy policy
+                </Link>
+                <Link href="/terms" className="editorial-link hover:text-ivory">
+                  Terms of use
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center">
-          <p>© {year} Kigezi MarketLink. Kabale District, Uganda.</p>
+        <div className="mt-16 flex flex-col items-start justify-between gap-3 border-t border-ivory/20 pt-5 text-xs text-ivory/65 sm:flex-row sm:items-center">
+          <p>© {year} Kigezi MarketLink. Local connections. Wider possibilities.</p>
           <p>Currency: UGX · English (Runyankore-Rukiga ready)</p>
         </div>
       </div>

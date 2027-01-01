@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
-import { MessageCircle, Mail, MapPin, Phone } from 'lucide-react';
+import Link from 'next/link';
+import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { getPublicContactConfig } from '@/lib/supabase/config';
 import { buildWhatsAppLink } from '@/lib/utils/format';
+import { buttonClasses } from '@/components/ui/Button';
+import { Reveal } from '@/components/ui/Reveal';
 import { ContactForm } from '@/components/forms/ContactForm';
 
 export const dynamic = 'force-dynamic';
@@ -12,6 +15,21 @@ export const metadata: Metadata = {
     'Contact Kigezi MarketLink in Kabale District, Uganda for seller onboarding, advertising, or platform support.',
 };
 
+const SUPPORT_TOPICS = [
+  {
+    title: 'Seller onboarding',
+    desc: 'Help publishing your first produce listings in UGX.',
+  },
+  {
+    title: 'Business verification',
+    desc: 'Questions about directory profiles and verification review.',
+  },
+  {
+    title: 'Advertising requests',
+    desc: 'Guidance on Basic, Standard, and Premium monthly placements.',
+  },
+];
+
 export default function ContactPage() {
   const contact = getPublicContactConfig();
   const waLink = buildWhatsAppLink(
@@ -20,71 +38,116 @@ export default function ContactPage() {
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="max-w-2xl">
-        <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-          Contact Kigezi MarketLink
-        </h1>
-        <p className="mt-2 text-sm text-muted sm:text-base">
-          Reach our Kabale team for seller registration help, directory verification, or advertising campaigns.
-        </p>
-      </div>
-
-      <div className="mt-10 grid gap-8 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-5">
-          <div className="space-y-4 rounded-xl border border-line bg-cream/45 p-6 text-sm">
-            <div className="flex items-start gap-3">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-forest" />
-              <div>
-                <p className="font-semibold text-ink">Location</p>
-                <p className="text-muted">{contact.address}</p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <Phone className="mt-0.5 h-4 w-4 shrink-0 text-forest" />
-              <div>
-                <p className="font-semibold text-ink">Phone</p>
-                {contact.phone ? (
-                  <a href={`tel:${contact.phone}`} className="text-forest hover:underline tabular-nums">
-                    {contact.phone}
-                  </a>
-                ) : (
-                  <p className="text-muted">Set NEXT_PUBLIC_CONTACT_PHONE to display verified phone</p>
-                )}
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-forest" />
-              <div>
-                <p className="font-semibold text-ink">Email</p>
-                {contact.email ? (
-                  <a href={`mailto:${contact.email}`} className="text-forest hover:underline">
-                    {contact.email}
-                  </a>
-                ) : (
-                  <p className="text-muted">Set NEXT_PUBLIC_CONTACT_EMAIL to display verified email</p>
-                )}
-              </div>
-            </div>
-
-            {waLink && (
-              <a
-                href={waLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-2 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-forest px-4 text-sm font-semibold text-white hover:bg-forest-deep"
-              >
-                <MessageCircle className="h-4 w-4" />
-                Chat on WhatsApp
-              </a>
-            )}
+    <div>
+      <section className="border-b border-line bg-cream py-14 lg:py-16">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-forest">
+              Contact
+            </p>
+            <h1 className="mt-3 font-display text-[clamp(2.25rem,4vw,3.5rem)] font-medium leading-[1.08] tracking-[-0.035em] text-ink">
+              Tell us what you&apos;re looking for
+            </h1>
+            <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
+              Reach our Kabale team for seller registration support, directory verification questions, advertising applications, or general feedback.
+            </p>
           </div>
         </div>
+      </section>
 
-        <div className="lg:col-span-7">
-          <ContactForm />
+      <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+        <div className="grid gap-12 lg:grid-cols-12">
+          <Reveal className="space-y-8 lg:col-span-5">
+            <div className="space-y-6 bg-stone p-7 text-sm">
+              <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-ink">
+                Direct contact details
+              </h2>
+
+              <div className="border-t border-line">
+                <div className="flex items-start justify-between gap-4 border-b border-line py-4">
+                  <span className="flex items-center gap-2 text-muted shrink-0">
+                    <MapPin className="h-4 w-4 text-forest" aria-hidden="true" />
+                    Location
+                  </span>
+                  <span className="text-right font-semibold text-ink">{contact.address}</span>
+                </div>
+
+                <div className="flex items-start justify-between gap-4 border-b border-line py-4">
+                  <span className="flex items-center gap-2 text-muted shrink-0">
+                    <Phone className="h-4 w-4 text-forest" aria-hidden="true" />
+                    Phone
+                  </span>
+                  {contact.phone ? (
+                    <a
+                      href={`tel:${contact.phone}`}
+                      className="editorial-link text-right font-mono font-bold text-forest tabular-nums"
+                    >
+                      {contact.phone}
+                    </a>
+                  ) : (
+                    <span className="text-right text-xs text-muted">
+                      Use enquiry form
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-start justify-between gap-4 border-b border-line py-4">
+                  <span className="flex items-center gap-2 text-muted shrink-0">
+                    <Mail className="h-4 w-4 text-forest" aria-hidden="true" />
+                    Email
+                  </span>
+                  {contact.email ? (
+                    <a
+                      href={`mailto:${contact.email}`}
+                      className="editorial-link text-right font-semibold text-forest break-all"
+                    >
+                      {contact.email}
+                    </a>
+                  ) : (
+                    <span className="text-right text-xs text-muted">
+                      Use enquiry form
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {waLink && (
+                <a
+                  href={waLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonClasses({ variant: 'primary', size: 'md', className: 'w-full' })}
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  Chat on WhatsApp
+                </a>
+              )}
+            </div>
+
+            <div className="border-t border-line pt-6">
+              <h3 className="font-display text-base font-semibold text-ink">
+                Common enquiry topics
+              </h3>
+              <dl className="mt-3 divide-y divide-line text-sm">
+                {SUPPORT_TOPICS.map((topic) => (
+                  <div key={topic.title} className="py-3">
+                    <dt className="font-semibold text-ink">{topic.title}</dt>
+                    <dd className="mt-0.5 text-xs text-muted">{topic.desc}</dd>
+                  </div>
+                ))}
+              </dl>
+              <Link
+                href="/about"
+                className="editorial-link mt-3 text-xs font-semibold text-forest"
+              >
+                Learn more about Kigezi MarketLink
+              </Link>
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.06} className="lg:col-span-7">
+            <ContactForm />
+          </Reveal>
         </div>
       </div>
     </div>

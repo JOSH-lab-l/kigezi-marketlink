@@ -372,3 +372,114 @@ export async function getAdvertisingPackages(): Promise<{ items: AdvertisingPack
     source: 'supabase',
   };
 }
+
+export async function getCategoryCounts(): Promise<Record<string, number>> {
+  const counts: Record<string, number> = {};
+  const supabase = await createSupabaseServerClient();
+
+  if (!supabase) {
+    for (const p of DEMO_PRODUCTS) {
+      if (p.approval_status === 'approved' && p.status === 'available') {
+        const slug = p.category?.slug;
+        if (slug) counts[slug] = (counts[slug] || 0) + 1;
+      }
+    }
+    return counts;
+  }
+
+  const { data, error } = await supabase
+    .from('products')
+    .select('category:product_categories(slug)')
+    .eq('approval_status', 'approved')
+    .eq('status', 'available');
+
+  if (error || !data) {
+    return counts;
+  }
+
+  for (const row of data as unknown as Array<{ category?: { slug?: string } | Array<{ slug?: string }> | null }>) {
+    const cat = Array.isArray(row.category) ? row.category[0] : row.category;
+    const slug = cat?.slug;
+    if (slug) counts[slug] = (counts[slug] || 0) + 1;
+  }
+  return counts;
+}
+
+export async function getProductsForBusiness(
+  businessId: string,
+  ownerId: string | null
+): Promise<{ items: Product[]; source: 'supabase' | 'demo' }> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    const items = DEMO_PRODUCTS.filter(
+      (p) =>
+        p.approval_status === 'approved' &&
+        (p.business_id === businessId || (ownerId && p.seller_id === ownerId))
+    ).slice(0, 6);
+    return { items, source: 'demo' };
+  }
+
+  const { data, error } = await supabase
+    .from('products')
+    .select(
+      `
+      id, seller_id, business_id, category_id, name, slug, description,
+      price, unit, available_quantity, minimum_order_quantity,
+      status, approval_status, is_featured, is_demo, location_id,
+      created_at, updated_at,
+      category:product_categories(id, name, slug),
+      location:locations(id, district, town, subcounty),
+      seller:profiles(id, full_name, phone, seller_verification_status, district, town),
+      images:product_images(id, product_id, storage_path, alt_text, display_order)
+    `
+    )
+    .eq('approval_status', 'approved')
+    .eq('business_id', businessId)
+    .order('created_at', { ascending: false })
+    .limit(6);
+
+  if (error || !data) {
+    return { items: [], source: 'supabase' };
+  }
+
+  return {
+    items: (data as unknown as Product[]).map((row) => ({
+      ...row,
+      price: Number(row.price),
+      available_quantity: Number(row.available_quantity),
+      minimum_order_quantity: Number(row.minimum_order_quantity),
+    })),
+    source: 'supabase',
+  };
+}
+
+export async function getRelatedBusinesses(
+  excludeId: string,
+  category: BusinessCategory
+): Promise<Business[]> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    return DEMO_BUSINESSES.filter((b) => b.id !== excludeId)
+      .sort((a, b) => Number(b.category === category) - Number(a.category === category))
+      .slice(0, 3);
+  }
+
+  const { data, error } = await supabase
+    .from('businesses')
+    .select(
+      `
+      id, owner_id, name, slug, description, category, location_id,
+      address_line, phone, email, whatsapp, operating_hours, image_path,
+      verification_status, status, is_demo, created_at, updated_at,
+      location:locations(id, district, town)
+    `
+    )
+    .eq('status', 'active')
+    .neq('id', excludeId)
+    .order('created_at', { ascending: false })
+    .limit(3);
+
+  if (error || !data) return [];
+  return data as unknown as Business[];
+}
+
