@@ -4,6 +4,7 @@ import { getServerSession } from '@/lib/auth/session';
 import { isAdmin } from '@/lib/permissions/rbac';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { AdminModerationClient } from '@/components/admin/AdminModerationClient';
+import { BrandLogo } from '@/components/layout/BrandLogo';
 import type { AdvertisingCampaign, AuditLog, Business, Product } from '@/types/database';
 
 export const dynamic = 'force-dynamic';
@@ -15,6 +16,11 @@ export default async function AdminPage() {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="rounded-xl border border-gold/50 bg-cream p-8">
+          <div className="mb-4">
+            <Link href="/" aria-label="Kigezi MarketLink Home">
+              <BrandLogo tone="dark" size="dashboard" />
+            </Link>
+          </div>
           <h1 className="font-display text-2xl font-bold text-ink">Administrator Console</h1>
           <p className="mt-2 text-sm text-muted">
             Supabase is not configured yet. Connect NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, and SUPABASE_SERVICE_ROLE_KEY, then securely assign the admin role in PostgreSQL via SQL (instructions in README.md).
@@ -37,6 +43,11 @@ export default async function AdminPage() {
   if (!isAdmin(session.roles)) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
+        <div className="mb-4 flex justify-center">
+          <Link href="/" aria-label="Kigezi MarketLink Home">
+            <BrandLogo tone="dark" size="dashboard" />
+          </Link>
+        </div>
         <h1 className="font-display text-2xl font-bold text-ink">Access Restricted</h1>
         <p className="mt-2 text-sm text-muted">
           Administrator privileges are required to access platform moderation, verification, and audit logs.
@@ -78,11 +89,18 @@ export default async function AdminPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
-      <div>
-        <h1 className="font-display text-3xl font-bold text-ink">Administration Console</h1>
-        <p className="mt-1 text-sm text-muted">
-          Moderate listings, verify sellers and businesses, review advertising campaigns, and inspect audit logs.
-        </p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-4">
+          <Link href="/" aria-label="Kigezi MarketLink Home" className="shrink-0">
+            <BrandLogo tone="dark" size="dashboard" />
+          </Link>
+          <div>
+            <h1 className="font-display text-3xl font-bold text-ink">Administration Console</h1>
+            <p className="mt-1 text-sm text-muted">
+              Moderate listings, verify sellers and businesses, review advertising campaigns, and inspect audit logs.
+            </p>
+          </div>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

@@ -67,13 +67,13 @@ export function SiteHeader({ isAuthenticated, isAdmin }: SiteHeaderProps) {
           : 'bg-ivory border-b border-line/80'
       )}
     >
-      <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between gap-6 px-4 sm:px-6 md:h-[76px] lg:px-8">
+      <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-6 px-4 sm:px-6 md:h-[84px] lg:px-8">
         <Link
           href="/"
-          className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
+          className="inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
           aria-label="Kigezi MarketLink Home"
         >
-          <BrandLogo tone="dark" />
+          <BrandLogo tone="dark" size="header" priority />
         </Link>
 
         <nav
@@ -162,6 +162,12 @@ export function SiteHeader({ isAuthenticated, isAdmin }: SiteHeaderProps) {
             className="border-t border-line bg-ivory md:hidden"
           >
             <div className="mx-auto flex max-w-[1440px] flex-col divide-y divide-line/70 px-4 py-2">
+              <div className="flex items-center gap-3 py-3">
+                <BrandLogo tone="dark" size="mobile" />
+                <span className="text-xs font-semibold text-muted">
+                  Local Markets · Smarter Futures
+                </span>
+              </div>
               {MOBILE_NAV.map((item) => {
                 const active =
                   pathname === item.href ||

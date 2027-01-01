@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
+import { BrandLogo } from '@/components/layout/BrandLogo';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -45,8 +46,13 @@ export default function LoginPage() {
   return (
     <div className="mx-auto flex max-w-md flex-col justify-center px-4 py-16">
       <div className="rounded-xl border border-line bg-white p-6 sm:p-8">
-        <h1 className="font-display text-2xl font-bold text-ink">Sign in to Kigezi MarketLink</h1>
-        <p className="mt-1.5 text-sm text-muted">
+        <div className="mb-5 flex justify-center">
+          <Link href="/" aria-label="Kigezi MarketLink Home">
+            <BrandLogo tone="dark" size="auth" priority />
+          </Link>
+        </div>
+        <h1 className="font-display text-2xl font-bold text-ink text-center">Sign in to Kigezi MarketLink</h1>
+        <p className="mt-1.5 text-center text-sm text-muted">
           Access your buyer orders, seller listings, or business profile.
         </p>
 

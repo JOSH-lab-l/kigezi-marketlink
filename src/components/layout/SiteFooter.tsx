@@ -16,8 +16,9 @@ export function SiteFooter() {
             <Link
               href="/"
               className="inline-flex focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
+              aria-label="Kigezi MarketLink Home"
             >
-              <BrandLogo tone="light" />
+              <BrandLogo tone="light" size="footer" />
             </Link>
             <p className="max-w-[340px] text-sm leading-relaxed text-ivory/75">
               Connecting Kigezi businesses to customers through AI. Starting in Kabale, with the wider region in mind.

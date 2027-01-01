@@ -34,6 +34,14 @@ export const metadata: Metadata = {
   },
   description:
     'Discover fresh agricultural produce, connect with trusted local suppliers, and explore businesses across Kabale District and the greater Kigezi region of Uganda.',
+  icons: {
+    icon: [
+      { url: '/icons/favicon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
   openGraph: {
     title: 'Kigezi MarketLink',
     description:

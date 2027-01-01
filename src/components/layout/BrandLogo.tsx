@@ -1,35 +1,56 @@
+import Image from 'next/image';
 import { cn } from '@/lib/utils/format';
+
+export type BrandLogoSize = 'header' | 'mobile' | 'footer' | 'auth' | 'dashboard';
 
 interface BrandLogoProps {
   tone?: 'dark' | 'light';
+  size?: BrandLogoSize;
+  priority?: boolean;
   className?: string;
 }
 
-export function BrandLogo({ tone = 'dark', className }: BrandLogoProps) {
+const SIZE_CLASSES: Record<BrandLogoSize, string> = {
+  header: 'h-[58px] w-[58px] md:h-[70px] md:w-[70px]',
+  mobile: 'h-[52px] w-[52px]',
+  footer: 'h-[116px] w-[116px] sm:h-[128px] sm:w-[128px]',
+  auth: 'h-[128px] w-[128px] sm:h-[144px] sm:w-[144px]',
+  dashboard: 'h-[76px] w-[76px]',
+};
+
+const PIXEL_DIMENSIONS: Record<BrandLogoSize, number> = {
+  header: 70,
+  mobile: 52,
+  footer: 128,
+  auth: 144,
+  dashboard: 76,
+};
+
+export function BrandLogo({
+  tone = 'dark',
+  size = 'header',
+  priority = false,
+  className,
+}: BrandLogoProps) {
   const isLight = tone === 'light';
+  const dim = PIXEL_DIMENSIONS[size];
 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-2.5 whitespace-nowrap shrink-0',
+        'inline-flex items-center justify-center shrink-0',
+        isLight && 'bg-ivory p-2.5 sm:p-3',
         className
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          'inline-block h-[11px] w-[11px] rounded-full shrink-0',
-          isLight ? 'bg-gold' : 'bg-forest'
-        )}
+      <Image
+        src="/images/kigezi-marketlink-logo.png"
+        alt="Kigezi MarketLink — Local Markets, Smarter Futures"
+        width={dim}
+        height={dim}
+        priority={priority}
+        className={cn('object-contain select-none', SIZE_CLASSES[size])}
       />
-      <span
-        className={cn(
-          'font-display text-[17px] sm:text-[19px] font-bold uppercase tracking-[-0.04em] [word-spacing:0.06em] leading-none',
-          isLight ? 'text-ivory' : 'text-ink'
-        )}
-      >
-        Kigezi MarketLink
-      </span>
     </span>
   );
 }

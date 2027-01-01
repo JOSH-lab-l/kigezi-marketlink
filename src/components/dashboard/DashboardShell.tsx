@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import type { AppRole } from '@/types/database';
 import { cn } from '@/lib/utils/format';
 import { SignOutButton } from '@/components/dashboard/SignOutButton';
+import { BrandLogo } from '@/components/layout/BrandLogo';
 
 interface DashboardShellProps {
   roles: AppRole[];
@@ -27,7 +28,12 @@ export function DashboardShell({ roles, children }: DashboardShellProps) {
     <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:px-8">
       <aside className="lg:col-span-3">
         <div className="rounded-xl border border-line bg-white p-4">
-          <p className="px-3 pb-2 text-xs font-semibold text-muted">Workspace</p>
+          <div className="mb-3 flex flex-col items-start gap-2 border-b border-line px-2 pb-3">
+            <Link href="/" aria-label="Kigezi MarketLink Home">
+              <BrandLogo tone="dark" size="dashboard" />
+            </Link>
+            <p className="text-xs font-semibold text-muted">Workspace</p>
+          </div>
           <nav className="flex flex-col gap-1">
             {navItems.map((item) => {
               const active = pathname === item.href;
