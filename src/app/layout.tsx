@@ -1,0 +1,85 @@
+import type { Metadata, Viewport } from 'next';
+import { Bricolage_Grotesque, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import './globals.css';
+import { MotionProvider } from '@/components/layout/MotionProvider';
+import { SiteHeader } from '@/components/layout/SiteHeader';
+import { SiteFooter } from '@/components/layout/SiteFooter';
+import { getServerSession } from '@/lib/auth/session';
+
+const bricolage = Bricolage_Grotesque({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  variable: '--font-bricolage',
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-jakarta',
+});
+
+const jetbrains = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-jetbrains',
+});
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: 'Kigezi MarketLink — Connecting Kigezi Businesses to Customers Through AI',
+    template: '%s | Kigezi MarketLink',
+  },
+  description:
+    'Discover fresh agricultural produce, connect with trusted local suppliers, and explore businesses across Kabale District and the greater Kigezi region of Uganda.',
+  openGraph: {
+    title: 'Kigezi MarketLink',
+    description:
+      'Connecting Kigezi Businesses to Customers Through AI. Fresh produce, local directory, and smart marketplace discovery for Kabale, Uganda.',
+    type: 'website',
+    locale: 'en_UG',
+    siteName: 'Kigezi MarketLink',
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#174B32',
+  width: 'device-width',
+  initialScale: 1,
+};
+
+export default async function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const session = await getServerSession();
+
+  return (
+    <html
+      lang="en"
+      className={`${bricolage.variable} ${jakarta.variable} ${jetbrains.variable}`}
+    >
+      <body className="min-h-screen flex flex-col bg-white text-ink">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-forest focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        >
+          Skip to main content
+        </a>
+        <MotionProvider>
+          <SiteHeader
+            isAuthenticated={Boolean(session.user)}
+            isAdmin={session.roles.includes('admin')}
+          />
+          <main id="main-content" className="flex-1">
+            {children}
+          </main>
+          <SiteFooter />
+        </MotionProvider>
+      </body>
+    </html>
+  );
+}

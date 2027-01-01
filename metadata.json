@@ -1,0 +1,6 @@
+{
+  "name": "kigezi-marketlink",
+  "description": "Connecting Kigezi Businesses to Customers Through AI. Agricultural and local business marketplace for Kabale District and the greater Kigezi region of Uganda.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
