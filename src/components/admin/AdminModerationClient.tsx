@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import type { AdvertisingCampaign, AuditLog, Business, Product } from '@/types/database';
 import { formatDate, formatUGX } from '@/lib/utils/format';
+import { useLanguage } from '@/i18n/useLanguage';
+import { getStatusLabel } from '@/i18n/translate';
 
 interface AdminModerationClientProps {
   products: Product[];
@@ -17,6 +19,7 @@ export function AdminModerationClient({
   campaigns: initialCampaigns,
   auditLogs,
 }: AdminModerationClientProps) {
+  const { locale, t } = useLanguage();
   const [products, setProducts] = useState(initialProducts);
   const [businesses, setBusinesses] = useState(initialBusinesses);
   const [campaigns, setCampaigns] = useState(initialCampaigns);
@@ -35,7 +38,7 @@ export function AdminModerationClient({
     });
     const json = await res.json();
     if (!res.ok) {
-      setFeedback({ type: 'err', text: json.error || 'Moderation failed.' });
+      setFeedback({ type: 'err', text: json.error || t('admin.moderationFailed') });
       return;
     }
 
@@ -73,7 +76,28 @@ export function AdminModerationClient({
       );
     }
 
-    setFeedback({ type: 'ok', text: `Recorded ${entity_type} ${action} and saved to audit log.` });
+    const entityLabel =
+      entity_type === 'product'
+        ? t('admin.entityProduct')
+        : entity_type === 'business'
+          ? t('admin.entityBusiness')
+          : t('admin.entityCampaign');
+
+    const actionLabel =
+      action === 'approve'
+        ? t('admin.actionApprove')
+        : action === 'reject'
+          ? t('admin.actionReject')
+          : action === 'verify'
+            ? t('admin.actionVerify')
+            : action === 'suspend'
+              ? t('admin.actionSuspend')
+              : t('admin.actionMarkPaid');
+
+    setFeedback({
+      type: 'ok',
+      text: t('admin.moderationRecorded', { entity: entityLabel, action: actionLabel }),
+    });
   }
 
   return (
@@ -91,18 +115,18 @@ export function AdminModerationClient({
       )}
 
       <section className="rounded-xl border border-line bg-white p-6">
-        <h2 className="font-display text-lg font-semibold text-ink">Product Moderation</h2>
+        <h2 className="font-display text-lg font-semibold text-ink">{t('admin.productModeration')}</h2>
         {products.length === 0 ? (
-          <p className="mt-2 text-sm text-muted">No listings awaiting review.</p>
+          <p className="mt-2 text-sm text-muted">{t('admin.noProducts')}</p>
         ) : (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-line text-xs text-muted">
                 <tr>
-                  <th className="py-2 pr-4 font-medium">Product</th>
-                  <th className="py-2 pr-4 font-medium text-right">Price</th>
-                  <th className="py-2 pr-4 font-medium">Status</th>
-                  <th className="py-2 font-medium text-right">Actions</th>
+                  <th className="py-2 pr-4 font-medium">{t('admin.colProduct')}</th>
+                  <th className="py-2 pr-4 font-medium text-right">{t('admin.colPrice')}</th>
+                  <th className="py-2 pr-4 font-medium">{t('admin.colStatus')}</th>
+                  <th className="py-2 font-medium text-right">{t('admin.colActions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -110,21 +134,21 @@ export function AdminModerationClient({
                   <tr key={p.id}>
                     <td className="py-3 pr-4 font-medium text-ink">{p.name}</td>
                     <td className="py-3 pr-4 text-right font-mono tabular-nums">{formatUGX(Number(p.price))}</td>
-                    <td className="py-3 pr-4 text-xs text-muted">{p.approval_status}</td>
+                    <td className="py-3 pr-4 text-xs text-muted">{getStatusLabel(locale, p.approval_status)}</td>
                     <td className="py-3 text-right space-x-2">
                       <button
                         type="button"
                         onClick={() => moderate('product', p.id, 'approve')}
-                        className="text-xs font-semibold text-raspberry hover:underline"
+                        className="text-xs font-semibold text-raspberry hover:underline cursor-pointer"
                       >
-                        Approve
+                        {t('admin.approve')}
                       </button>
                       <button
                         type="button"
                         onClick={() => moderate('product', p.id, 'reject')}
-                        className="text-xs font-semibold text-red-700 hover:underline"
+                        className="text-xs font-semibold text-red-700 hover:underline cursor-pointer"
                       >
-                        Reject
+                        {t('admin.reject')}
                       </button>
                     </td>
                   </tr>
@@ -136,38 +160,40 @@ export function AdminModerationClient({
       </section>
 
       <section className="rounded-xl border border-line bg-white p-6">
-        <h2 className="font-display text-lg font-semibold text-ink">Business Verification</h2>
+        <h2 className="font-display text-lg font-semibold text-ink">{t('admin.businessVerification')}</h2>
         {businesses.length === 0 ? (
-          <p className="mt-2 text-sm text-muted">No registered businesses yet.</p>
+          <p className="mt-2 text-sm text-muted">{t('admin.noBusinesses')}</p>
         ) : (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-line text-xs text-muted">
                 <tr>
-                  <th className="py-2 pr-4 font-medium">Business</th>
-                  <th className="py-2 pr-4 font-medium">Verification</th>
-                  <th className="py-2 font-medium text-right">Actions</th>
+                  <th className="py-2 pr-4 font-medium">{t('admin.colBusiness')}</th>
+                  <th className="py-2 pr-4 font-medium">{t('admin.colVerification')}</th>
+                  <th className="py-2 font-medium text-right">{t('admin.colActions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {businesses.map((b) => (
                   <tr key={b.id}>
                     <td className="py-3 pr-4 font-medium text-ink">{b.name}</td>
-                    <td className="py-3 pr-4 text-xs text-muted">{b.verification_status} · {b.status}</td>
+                    <td className="py-3 pr-4 text-xs text-muted">
+                      {getStatusLabel(locale, b.verification_status)} · {getStatusLabel(locale, b.status)}
+                    </td>
                     <td className="py-3 text-right space-x-2">
                       <button
                         type="button"
                         onClick={() => moderate('business', b.id, 'verify')}
-                        className="text-xs font-semibold text-raspberry hover:underline"
+                        className="text-xs font-semibold text-raspberry hover:underline cursor-pointer"
                       >
-                        Verify
+                        {t('admin.verify')}
                       </button>
                       <button
                         type="button"
                         onClick={() => moderate('business', b.id, 'suspend')}
-                        className="text-xs font-semibold text-red-700 hover:underline"
+                        className="text-xs font-semibold text-red-700 hover:underline cursor-pointer"
                       >
-                        Suspend
+                        {t('admin.suspend')}
                       </button>
                     </td>
                   </tr>
@@ -179,45 +205,47 @@ export function AdminModerationClient({
       </section>
 
       <section className="rounded-xl border border-line bg-white p-6">
-        <h2 className="font-display text-lg font-semibold text-ink">Advertising Campaigns</h2>
+        <h2 className="font-display text-lg font-semibold text-ink">{t('admin.adCampaigns')}</h2>
         {campaigns.length === 0 ? (
-          <p className="mt-2 text-sm text-muted">No advertising campaigns submitted yet.</p>
+          <p className="mt-2 text-sm text-muted">{t('admin.noCampaigns')}</p>
         ) : (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-line text-xs text-muted">
                 <tr>
-                  <th className="py-2 pr-4 font-medium">Campaign</th>
-                  <th className="py-2 pr-4 font-medium">Payment</th>
-                  <th className="py-2 font-medium text-right">Actions</th>
+                  <th className="py-2 pr-4 font-medium">{t('admin.colCampaign')}</th>
+                  <th className="py-2 pr-4 font-medium">{t('admin.colPayment')}</th>
+                  <th className="py-2 font-medium text-right">{t('admin.colActions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {campaigns.map((c) => (
                   <tr key={c.id}>
                     <td className="py-3 pr-4 font-medium text-ink">{c.campaign_name}</td>
-                    <td className="py-3 pr-4 text-xs text-muted">{c.status} · {c.payment_status}</td>
+                    <td className="py-3 pr-4 text-xs text-muted">
+                      {getStatusLabel(locale, c.status)} · {getStatusLabel(locale, c.payment_status)}
+                    </td>
                     <td className="py-3 text-right space-x-2">
                       <button
                         type="button"
                         onClick={() => moderate('campaign', c.id, 'approve')}
-                        className="text-xs font-semibold text-raspberry hover:underline"
+                        className="text-xs font-semibold text-raspberry hover:underline cursor-pointer"
                       >
-                        Approve
+                        {t('admin.approve')}
                       </button>
                       <button
                         type="button"
                         onClick={() => moderate('campaign', c.id, 'mark_paid')}
-                        className="text-xs font-semibold text-raspberry hover:underline"
+                        className="text-xs font-semibold text-raspberry hover:underline cursor-pointer"
                       >
-                        Verify Paid
+                        {t('admin.verifyPaid')}
                       </button>
                       <button
                         type="button"
                         onClick={() => moderate('campaign', c.id, 'reject')}
-                        className="text-xs font-semibold text-red-700 hover:underline"
+                        className="text-xs font-semibold text-red-700 hover:underline cursor-pointer"
                       >
-                        Reject
+                        {t('admin.reject')}
                       </button>
                     </td>
                   </tr>
@@ -229,15 +257,15 @@ export function AdminModerationClient({
       </section>
 
       <section className="rounded-xl border border-line bg-white p-6">
-        <h2 className="font-display text-lg font-semibold text-ink">Recent Audit Logs</h2>
+        <h2 className="font-display text-lg font-semibold text-ink">{t('admin.auditLogs')}</h2>
         {auditLogs.length === 0 ? (
-          <p className="mt-2 text-sm text-muted">No moderation actions recorded yet.</p>
+          <p className="mt-2 text-sm text-muted">{t('admin.noAuditLogs')}</p>
         ) : (
           <ul className="mt-3 divide-y divide-line text-xs text-muted">
             {auditLogs.map((log) => (
               <li key={log.id} className="flex flex-wrap justify-between gap-2 py-2.5">
                 <span className="font-mono text-ink">{log.action}</span>
-                <span>{log.entity_type} · {formatDate(log.created_at)}</span>
+                <span>{log.entity_type} · {formatDate(log.created_at, locale)}</span>
               </li>
             ))}
           </ul>

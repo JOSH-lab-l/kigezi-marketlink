@@ -12,44 +12,25 @@ import { SafeImage } from '@/components/ui/SafeImage';
 import { buttonClasses } from '@/components/ui/Button';
 import { Reveal } from '@/components/ui/Reveal';
 import { MarketplaceExplorer } from '@/components/marketplace/MarketplaceExplorer';
+import { getServerI18n } from '@/i18n/server';
+import { getProductCategoryDisplayName } from '@/i18n/translate';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Agricultural Marketplace',
-  description:
-    'Search fresh Irish potatoes, beans, maize, wheat, tomatoes, cabbages, avocados, bananas, honey, milk, and coffee across Kabale and Kigezi.',
-};
-
-const MARKETPLACE_ROUTE_STEPS = [
-  {
-    number: '01',
-    title: 'Start with the crop or product',
-    body: 'Browse categories from Kabale Irish potatoes to dry beans, tomatoes, cabbages, raw honey, and Arabica coffee.',
-  },
-  {
-    number: '02',
-    title: 'Narrow it to your location',
-    body: 'Filter listings by Kigezi district and availability to locate active supply close to your town or depot.',
-  },
-  {
-    number: '03',
-    title: 'Make the quantity clear',
-    body: 'Check transparent UGX unit pricing, stock counts, and minimum order quantities before requesting stock.',
-  },
-  {
-    number: '04',
-    title: 'Connect directly',
-    body: 'Submit a purchase request or send a direct enquiry to arrange pickup, transport, and payment with the seller.',
-  },
-];
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getServerI18n();
+  return {
+    title: t('meta.marketplaceTitle'),
+    description: t('meta.marketplaceDescription'),
+  };
+}
 
 export default async function MarketplacePage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const sp = await searchParams;
+  const [sp, { locale, t }] = await Promise.all([searchParams, getServerI18n()]);
   const search = typeof sp.search === 'string' ? sp.search : '';
   const category = typeof sp.category === 'string' ? sp.category : 'all';
   const district = typeof sp.district === 'string' ? sp.district : 'all';
@@ -67,6 +48,29 @@ export default async function MarketplacePage({
 
   const totalAvailable = Object.values(categoryCounts).reduce((sum, n) => sum + n, 0);
 
+  const marketplaceSteps = [
+    {
+      number: '01',
+      title: t('marketplace.step1Title'),
+      body: t('marketplace.step1Body'),
+    },
+    {
+      number: '02',
+      title: t('marketplace.step2Title'),
+      body: t('marketplace.step2Body'),
+    },
+    {
+      number: '03',
+      title: t('marketplace.step3Title'),
+      body: t('marketplace.step3Body'),
+    },
+    {
+      number: '04',
+      title: t('marketplace.step4Title'),
+      body: t('marketplace.step4Body'),
+    },
+  ];
+
   return (
     <div>
       <DemoBanner source={productsData.source} />
@@ -78,7 +82,7 @@ export default async function MarketplacePage({
             className="font-display text-xl font-semibold uppercase tracking-[0.14em] text-ivory/90 sm:text-3xl"
             style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
           >
-            Marketplace
+            {t('marketplace.verticalTitle')}
           </h1>
         </div>
 
@@ -86,7 +90,7 @@ export default async function MarketplacePage({
           <div className="absolute inset-0">
             <SafeImage
               src="/images/produce-mixed-harvest.jpg"
-              alt="Fresh tomatoes, cabbages, avocados, and dry beans from Kabale and Kigezi farms"
+              alt={t('extraLabels.marketplaceHeroAlt')}
               priority
               className="h-full w-full object-cover object-[center_45%]"
             />
@@ -98,39 +102,46 @@ export default async function MarketplacePage({
 
           <div className="relative z-10 mx-auto w-full max-w-[1160px] px-5 pt-24 pb-10 sm:px-8 lg:px-12 lg:pb-14">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">
-              Kabale &amp; Greater Kigezi
+              {t('marketplace.heroEyebrow')}
             </p>
             <h2 className="mt-3 max-w-3xl font-display text-[clamp(2.1rem,4.4vw,3.75rem)] font-medium leading-[1.06] tracking-[-0.035em] text-ivory">
-              Know what the region grows before you set out
+              {t('marketplace.heroTitle')}
             </h2>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ivory/85 sm:text-base">
-              Browse fresh harvests, grains, legumes, honey, coffee, and farm inputs priced transparently in Ugandan Shillings (UGX) directly from local sellers.
+              {t('marketplace.heroDesc')}
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-4">
               <Link
                 href="/dashboard/seller"
                 className={buttonClasses({ variant: 'gold', size: 'lg' })}
               >
-                List your produce
+                {t('marketplace.listProduce')}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <a
                 href="#marketplace-produce"
                 className="editorial-link text-sm font-semibold text-ivory hover:text-gold"
               >
-                Explore produce
+                {t('marketplace.exploreProduce')}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
 
             <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-ivory/35 pt-4 text-xs text-ivory/80">
               <span className="font-mono tabular-nums">
-                {totalAvailable} available listing{totalAvailable === 1 ? '' : 's'}
+                {t(
+                  totalAvailable === 1
+                    ? 'marketplace.availableCount'
+                    : 'marketplace.availableCountPlural',
+                  { count: totalAvailable }
+                )}
               </span>
               <span aria-hidden="true" className="text-ivory/40">·</span>
-              <span>{categoriesData.items.length} active categories</span>
+              <span>
+                {t('marketplace.activeCategories', { count: categoriesData.items.length })}
+              </span>
               <span aria-hidden="true" className="text-ivory/40">·</span>
-              <span>Currency: UGX</span>
+              <span>{t('marketplace.currencyLabel')}</span>
             </div>
           </div>
         </div>
@@ -142,13 +153,13 @@ export default async function MarketplacePage({
           <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
             <div className="flex items-end justify-between gap-4">
               <h2 className="font-display text-[clamp(1.6rem,2.6vw,2.25rem)] font-medium tracking-[-0.025em] text-ink">
-                What are you looking for?
+                {t('marketplace.whatLookingFor')}
               </h2>
               <Link
                 href="/marketplace"
                 className="editorial-link text-xs font-semibold text-raspberry shrink-0"
               >
-                Show all ({totalAvailable})
+                {t('marketplace.showAllCount', { count: totalAvailable })}
               </Link>
             </div>
           </div>
@@ -168,10 +179,16 @@ export default async function MarketplacePage({
                   }
                 >
                   <p className={isSelected ? 'font-mono text-xs text-ivory/75 tabular-nums' : 'font-mono text-xs text-muted tabular-nums'}>
-                    {String(idx + 1).padStart(2, '0')} · {count} listing{count === 1 ? '' : 's'}
+                    {String(idx + 1).padStart(2, '0')} ·{' '}
+                    {t(
+                      count === 1
+                        ? 'marketplace.listingCount'
+                        : 'marketplace.listingCountPlural',
+                      { count }
+                    )}
                   </p>
                   <p className="mt-5 font-display text-lg font-semibold leading-snug">
-                    {cat.name}
+                    {getProductCategoryDisplayName(locale, cat.name, cat.slug)}
                   </p>
                 </Link>
               );
@@ -199,47 +216,51 @@ export default async function MarketplacePage({
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <Reveal className="max-w-xl">
             <p className="font-mono text-xs font-medium text-raspberry">
-              02 / Useful details
+              {t('marketplace.tilesKicker')}
             </p>
             <h2 className="mt-2 font-display text-[clamp(1.85rem,3vw,2.75rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
-              A useful connection starts with the details
+              {t('marketplace.tilesTitle')}
             </h2>
           </Reveal>
           <div className="mt-10 grid gap-4 md:grid-cols-2">
             <Reveal className="flex flex-col justify-between bg-ivory p-8 sm:p-10">
               <div>
-                <p className="font-mono text-xs text-raspberry">For farmers &amp; suppliers</p>
+                <p className="font-mono text-xs text-raspberry">
+                  {t('marketplace.tileSellersLabel')}
+                </p>
                 <h3 className="mt-3 font-display text-2xl font-medium text-ink sm:text-3xl">
-                  Put your available stock in view
+                  {t('marketplace.tileSellersTitle')}
                 </h3>
                 <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
-                  List harvests with clear UGX prices, unit sizes, district location, and stock quantities so buyers contact you ready to trade.
+                  {t('marketplace.tileSellersDesc')}
                 </p>
               </div>
               <Link
                 href="/dashboard/seller"
                 className="editorial-link self-start mt-7 text-sm font-semibold text-raspberry"
               >
-                Open seller studio
+                {t('marketplace.tileSellersLink')}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </Reveal>
 
             <Reveal delay={0.08} className="flex flex-col justify-between bg-ink p-8 text-ivory sm:p-10">
               <div>
-                <p className="font-mono text-xs text-gold">For buyers &amp; hospitality</p>
+                <p className="font-mono text-xs text-gold">
+                  {t('marketplace.tileBuyersLabel')}
+                </p>
                 <h3 className="mt-3 font-display text-2xl font-medium text-ivory sm:text-3xl">
-                  Ask for the supply you actually need
+                  {t('marketplace.tileBuyersTitle')}
                 </h3>
                 <p className="mt-3 max-w-md text-sm leading-relaxed text-ivory/80">
-                  Use Kigezi AI to search real marketplace listings by crop, district, or availability without inventing sellers or prices.
+                  {t('marketplace.tileBuyersDesc')}
                 </p>
               </div>
               <Link
                 href="/ask-kigezi"
                 className="editorial-link self-start mt-7 text-sm font-semibold text-ivory hover:text-gold"
               >
-                Ask Kigezi AI
+                {t('marketplace.tileBuyersLink')}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </Reveal>
@@ -253,14 +274,14 @@ export default async function MarketplacePage({
           <div className="grid items-start gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
             <Reveal>
               <p className="font-mono text-xs font-medium text-raspberry">
-                03 / How buying works
+                {t('marketplace.howKicker')}
               </p>
               <h2 className="mt-3 font-display text-[clamp(1.85rem,3vw,2.75rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
-                From a product name to a useful conversation
+                {t('marketplace.howTitle')}
               </h2>
             </Reveal>
             <Reveal delay={0.08} className="border-t border-line">
-              {MARKETPLACE_ROUTE_STEPS.map((step) => (
+              {marketplaceSteps.map((step) => (
                 <article
                   key={step.number}
                   className="grid grid-cols-[44px_1fr] gap-4 border-b border-line py-6"

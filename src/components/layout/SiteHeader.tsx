@@ -6,7 +6,9 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils/format';
+import { useLanguage } from '@/i18n/useLanguage';
 import { BrandLogo } from '@/components/layout/BrandLogo';
+import { LanguageSelector } from '@/components/layout/LanguageSelector';
 import { buttonClasses } from '@/components/ui/Button';
 
 interface SiteHeaderProps {
@@ -15,29 +17,30 @@ interface SiteHeaderProps {
   contactPhone?: string | null;
 }
 
-const PRIMARY_NAV = [
-  { href: '/marketplace', label: 'Marketplace' },
-  { href: '/businesses', label: 'Business directory' },
-  { href: '/advertising', label: 'Advertise' },
-  { href: '/ask-kigezi', label: 'Kigezi AI' },
-  { href: '/about', label: 'About' },
-];
-
-const MOBILE_NAV = [
-  { href: '/', label: 'Home' },
-  { href: '/marketplace', label: 'Marketplace' },
-  { href: '/businesses', label: 'Business directory' },
-  { href: '/advertising', label: 'Advertise' },
-  { href: '/ask-kigezi', label: 'Ask Kigezi AI' },
-  { href: '/dashboard/seller', label: 'Sell with us' },
-  { href: '/about', label: 'About' },
-  { href: '/contact', label: 'Contact' },
-];
-
 export function SiteHeader({ isAuthenticated, isAdmin, contactPhone }: SiteHeaderProps) {
   const pathname = usePathname();
+  const { t } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  const primaryNav = [
+    { href: '/marketplace', label: t('nav.marketplace') },
+    { href: '/businesses', label: t('nav.businessDirectory') },
+    { href: '/advertising', label: t('nav.advertise') },
+    { href: '/ask-kigezi', label: t('nav.kigeziAi') },
+    { href: '/about', label: t('nav.about') },
+  ];
+
+  const mobileNav = [
+    { href: '/', label: t('nav.home') },
+    { href: '/marketplace', label: t('nav.marketplace') },
+    { href: '/businesses', label: t('nav.businessDirectory') },
+    { href: '/advertising', label: t('nav.advertise') },
+    { href: '/ask-kigezi', label: t('nav.askKigeziAi') },
+    { href: '/dashboard/seller', label: t('nav.sellWithUs') },
+    { href: '/about', label: t('nav.about') },
+    { href: '/contact', label: t('nav.contact') },
+  ];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -68,20 +71,20 @@ export function SiteHeader({ isAuthenticated, isAdmin, contactPhone }: SiteHeade
           : 'bg-ivory border-b border-line/70'
       )}
     >
-      <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-6 px-4 sm:px-6 md:h-[84px] lg:px-8">
+      <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 md:h-[84px] lg:gap-6 lg:px-8">
         <Link
           href="/"
-          className="inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-raspberry"
-          aria-label="Kigezi MarketLink Home"
+          className="inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-raspberry shrink-0"
+          aria-label={`${t('common.brandName')} ${t('nav.home')}`}
         >
-          <BrandLogo tone="dark" size="header" priority />
+          <BrandLogo tone="dark" size="header" priority alt={t('extraLabels.brandLogoAlt')} />
         </Link>
 
         <nav
-          aria-label="Primary"
-          className="hidden md:flex items-center gap-7 lg:gap-8 text-[13px] font-bold text-ink"
+          aria-label={t('extraLabels.primaryNavAria')}
+          className="hidden lg:flex items-center gap-6 xl:gap-7 text-[13px] font-bold text-ink"
         >
-          {PRIMARY_NAV.map((item) => {
+          {primaryNav.map((item) => {
             const active =
               pathname === item.href ||
               (item.href !== '/' && pathname.startsWith(`${item.href}/`));
@@ -107,22 +110,17 @@ export function SiteHeader({ isAuthenticated, isAdmin, contactPhone }: SiteHeade
           })}
         </nav>
 
-        <div className="flex items-center gap-4 lg:gap-6 shrink-0">
-          {contactPhone ? (
+        <div className="flex items-center gap-2.5 lg:gap-3 shrink-0">
+          {contactPhone && (
             <a
               href={`tel:${contactPhone}`}
-              className="hidden xl:inline-flex items-center text-[13px] font-bold text-ink tabular-nums hover:text-raspberry transition-colors whitespace-nowrap shrink-0"
+              className="hidden 2xl:inline-flex items-center text-[13px] font-bold text-ink tabular-nums hover:text-raspberry transition-colors whitespace-nowrap shrink-0 mr-1"
             >
               {contactPhone}
             </a>
-          ) : !isAuthenticated ? (
-            <Link
-              href="/auth/login"
-              className="editorial-link hidden lg:inline-flex text-[13px] font-bold text-ink hover:text-raspberry whitespace-nowrap shrink-0"
-            >
-              Sign in
-            </Link>
-          ) : null}
+          )}
+
+          <LanguageSelector variant="header" className="hidden sm:block" />
 
           {isAuthenticated ? (
             <Link
@@ -130,32 +128,44 @@ export function SiteHeader({ isAuthenticated, isAdmin, contactPhone }: SiteHeade
               className={buttonClasses({
                 variant: 'primary',
                 size: 'sm',
-                className: 'hidden sm:inline-flex h-11 px-5 text-[13px]',
+                className: 'hidden sm:inline-flex h-11 px-4 lg:px-5 text-[13px]',
               })}
             >
-              <span>{isAdmin ? 'Admin panel' : 'Dashboard'}</span>
+              <span>{isAdmin ? t('nav.adminPanel') : t('nav.dashboard')}</span>
               <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </Link>
           ) : (
-            <Link
-              href="/contact"
-              className={buttonClasses({
-                variant: 'primary',
-                size: 'sm',
-                className: 'hidden sm:inline-flex h-11 px-5 text-[13px]',
-              })}
-            >
-              <span>Book a conversation</span>
-              <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </Link>
+            <>
+              <Link
+                href="/auth/login"
+                className={buttonClasses({
+                  variant: 'outline',
+                  size: 'sm',
+                  className: 'hidden sm:inline-flex h-11 px-3.5 lg:px-4 text-[13px]',
+                })}
+              >
+                {t('nav.signIn')}
+              </Link>
+              <Link
+                href="/contact"
+                className={buttonClasses({
+                  variant: 'primary',
+                  size: 'sm',
+                  className: 'hidden md:inline-flex h-11 px-4 lg:px-5 text-[13px]',
+                })}
+              >
+                <span>{t('nav.bookConversation')}</span>
+                <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </Link>
+            </>
           )}
 
           <button
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
-            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={menuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
             aria-expanded={menuOpen}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-none border border-line text-ink transition-colors hover:bg-cream md:hidden cursor-pointer"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-none border border-line text-ink transition-colors hover:bg-cream lg:hidden cursor-pointer"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -169,17 +179,24 @@ export function SiteHeader({ isAuthenticated, isAdmin, contactPhone }: SiteHeade
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            aria-label="Mobile"
-            className="border-t border-line bg-white md:hidden"
+            aria-label={t('extraLabels.mobileNavAria')}
+            className="border-t border-line bg-white lg:hidden"
           >
             <div className="mx-auto flex max-w-[1440px] flex-col divide-y divide-line px-4 py-2">
-              <div className="flex items-center gap-3 py-3">
-                <BrandLogo tone="dark" size="mobile" />
-                <span className="text-xs font-semibold text-muted">
-                  Local Markets · Smarter Futures
-                </span>
+              <div className="flex items-center justify-between gap-3 py-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <BrandLogo tone="dark" size="mobile" alt={t('extraLabels.brandLogoAlt')} />
+                  <span className="text-xs font-semibold text-muted truncate">
+                    {t('common.taglineShort')}
+                  </span>
+                </div>
               </div>
-              {MOBILE_NAV.map((item) => {
+
+              <div className="py-3">
+                <LanguageSelector variant="mobile" />
+              </div>
+
+              {mobileNav.map((item) => {
                 const active =
                   pathname === item.href ||
                   (item.href !== '/' && pathname.startsWith(`${item.href}/`));
@@ -215,7 +232,7 @@ export function SiteHeader({ isAuthenticated, isAdmin, contactPhone }: SiteHeade
                       onClick={() => setMenuOpen(false)}
                       className={buttonClasses({ variant: 'primary', size: 'md', className: 'w-full' })}
                     >
-                      Open Dashboard
+                      {t('nav.openDashboard')}
                     </Link>
                     {isAdmin && (
                       <Link
@@ -223,7 +240,7 @@ export function SiteHeader({ isAuthenticated, isAdmin, contactPhone }: SiteHeade
                         onClick={() => setMenuOpen(false)}
                         className={buttonClasses({ variant: 'outline', size: 'md', className: 'w-full' })}
                       >
-                        Admin Panel
+                        {t('nav.adminPanel')}
                       </Link>
                     )}
                   </>
@@ -234,14 +251,14 @@ export function SiteHeader({ isAuthenticated, isAdmin, contactPhone }: SiteHeade
                       onClick={() => setMenuOpen(false)}
                       className={buttonClasses({ variant: 'outline', size: 'md', className: 'w-full' })}
                     >
-                      Sign in
+                      {t('nav.signIn')}
                     </Link>
                     <Link
                       href="/auth/register"
                       onClick={() => setMenuOpen(false)}
                       className={buttonClasses({ variant: 'primary', size: 'md', className: 'w-full' })}
                     >
-                      Register
+                      {t('nav.register')}
                     </Link>
                   </div>
                 )}

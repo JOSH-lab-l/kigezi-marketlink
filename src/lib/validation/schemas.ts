@@ -104,6 +104,7 @@ export const profileUpdateSchema = z.object({
 
 export const aiChatSchema = z.object({
   message: z.string().trim().min(2, 'Ask a question about produce or businesses').max(500),
+  locale: z.enum(['en', 'nyn']).optional().default('en'),
   history: z
     .array(
       z.object({

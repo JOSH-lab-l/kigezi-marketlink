@@ -4,12 +4,36 @@ import { getBusinesses, getProducts } from '@/lib/services/marketplace';
 import { isGeminiConfigured } from '@/lib/supabase/config';
 import { checkRateLimit, getClientIp } from '@/lib/utils/rate-limit';
 import { aiChatSchema } from '@/lib/validation/schemas';
+import { LOCALE_COOKIE_NAME, normalizeLocale, type SupportedLocale } from '@/i18n/config';
+import { translate } from '@/i18n/translate';
 
 const STOP_WORDS = new Set([
   'where', 'can', 'find', 'buy', 'need', 'want', 'show', 'me', 'the', 'for', 'and',
   'with', 'from', 'near', 'around', 'selling', 'sellers', 'suppliers', 'farmers',
   'which', 'have', 'fresh', 'some', 'bags', 'bag', 'kgs', 'kg', 'in', 'of', 'to', 'a', 'an', 'is', 'are',
+  'niiha', 'ahu', 'naakugura', 'ebigunira', 'omuri', 'ninyenda', 'abahingi', 'abarikuguza',
+  'nibooha', 'abatunzi', 'abaine', 'mbisi', 'zoora', 'haihi', 'tawuni', 'bwa', 'buringi',
+  'ninkwenda', 'kuruga', 'aha', 'omu', 'kugura', 'ebintu', 'bya', 'ya', 'za', 'na',
 ]);
+
+const RUKIGA_CATALOG_ALIASES: Record<string, string> = {
+  ebirayi: 'potato',
+  ebishimbo: 'bean',
+  ebicoori: 'maize',
+  enyanya: 'tomato',
+  emboga: 'cabbage',
+  obwoki: 'honey',
+  emwanyi: 'coffee',
+  ebitookye: 'matooke',
+  amata: 'milk',
+  engano: 'wheat',
+  obuvakedo: 'avocado',
+  obushubuzi: 'business',
+  hoteeri: 'hotel',
+  ekiriirwamu: 'restaurant',
+  eduka: 'shop',
+  emibazi: 'inputs',
+};
 
 function extractSearchTerms(question: string): string {
   const words = question
@@ -17,6 +41,12 @@ function extractSearchTerms(question: string): string {
     .replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/)
     .filter((w) => w.length > 2 && !STOP_WORDS.has(w) && !/^\d+$/.test(w));
+
+  for (const word of words) {
+    if (RUKIGA_CATALOG_ALIASES[word]) {
+      return RUKIGA_CATALOG_ALIASES[word];
+    }
+  }
   return words[0] || '';
 }
 
@@ -26,12 +56,20 @@ function extractDistrict(question: string): string | undefined {
   return districts.find((d) => q.includes(d));
 }
 
+function resolveRequestLocale(request: NextRequest, bodyLocale?: unknown): SupportedLocale {
+  if (bodyLocale === 'nyn' || bodyLocale === 'en') {
+    return bodyLocale;
+  }
+  return normalizeLocale(request.cookies.get(LOCALE_COOKIE_NAME)?.value);
+}
+
 export async function POST(request: NextRequest) {
+  const cookieLocale = resolveRequestLocale(request);
   const ip = getClientIp(request);
   const rl = checkRateLimit(`kigezi-ai:${ip}`, 15, 60_000);
   if (!rl.allowed) {
     return NextResponse.json(
-      { error: 'Too many requests to Kigezi AI. Please pause a moment and try again.' },
+      { error: translate(cookieLocale, 'ai.rateLimitError') },
       { status: 429 }
     );
   }
@@ -40,17 +78,25 @@ export async function POST(request: NextRequest) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
-  }
-
-  const parsed = aiChatSchema.safeParse(body);
-  if (!parsed.success) {
     return NextResponse.json(
-      { error: 'Please enter a valid question (2–500 characters).' },
+      { error: translate(cookieLocale, 'ai.invalidBodyError') },
       { status: 400 }
     );
   }
 
+  const parsed = aiChatSchema.safeParse(body);
+  if (!parsed.success) {
+    const fallbackLocale = resolveRequestLocale(
+      request,
+      body && typeof body === 'object' ? (body as Record<string, unknown>).locale : undefined
+    );
+    return NextResponse.json(
+      { error: translate(fallbackLocale, 'ai.invalidQuestionError') },
+      { status: 400 }
+    );
+  }
+
+  const locale = parsed.data.locale ?? cookieLocale;
   const term = extractSearchTerms(parsed.data.message);
   const district = extractDistrict(parsed.data.message);
 
@@ -69,8 +115,7 @@ export async function POST(request: NextRequest) {
   if (!isGeminiConfigured()) {
     return NextResponse.json(
       {
-        error:
-          'Kigezi AI requires GEMINI_API_KEY to be configured on the server. Matching catalog items are still shown below.',
+        error: translate(locale, 'ai.geminiMissingError'),
         code: 'GEMINI_NOT_CONFIGURED',
         source,
         matchedProducts: matchedProducts.items.slice(0, 4),
@@ -83,6 +128,7 @@ export async function POST(request: NextRequest) {
   try {
     const result = await generateKigeziAiResponse({
       question: parsed.data.message,
+      locale,
       history: parsed.data.history,
       grounding: { products, businesses, source },
     });
@@ -91,6 +137,7 @@ export async function POST(request: NextRequest) {
       answer: result.answer,
       model: result.model,
       source,
+      locale,
       matchedProducts: matchedProducts.items.length > 0 ? matchedProducts.items.slice(0, 4) : [],
       matchedBusinesses: businesses,
     });
@@ -99,7 +146,7 @@ export async function POST(request: NextRequest) {
     console.error('[api/v1/ai/chat]', msg);
     return NextResponse.json(
       {
-        error: 'Kigezi AI could not complete your request right now. Please try again shortly.',
+        error: translate(locale, 'ai.requestFailedError'),
         source,
         matchedProducts: matchedProducts.items.slice(0, 4),
         matchedBusinesses: businesses,

@@ -3,19 +3,21 @@ import { getServerSession } from '@/lib/auth/session';
 import { isAdmin } from '@/lib/permissions/rbac';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { campaignCreateSchema } from '@/lib/validation/schemas';
+import { apiTranslate, resolveApiLocale } from '@/i18n/api';
 
 export async function GET(request: NextRequest) {
+  const locale = resolveApiLocale(request);
   const session = await getServerSession();
   if (!session.configured) {
     return NextResponse.json({ items: [], source: 'demo' });
   }
   if (!session.user) {
-    return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.authRequired') }, { status: 401 });
   }
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
-    return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.databaseUnavailable') }, { status: 503 });
   }
 
   const scope = request.nextUrl.searchParams.get('scope') || 'own';
@@ -38,42 +40,43 @@ export async function GET(request: NextRequest) {
 
   const { data, error } = await query;
   if (error) {
-    return NextResponse.json({ error: 'Could not load advertising campaigns.' }, { status: 500 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.campaignsLoadFailed') }, { status: 500 });
   }
 
   return NextResponse.json({ items: data ?? [], source: 'supabase' });
 }
 
 export async function POST(request: NextRequest) {
+  const locale = resolveApiLocale(request);
   const session = await getServerSession();
   if (!session.configured) {
     return NextResponse.json(
-      { error: 'Supabase is not configured. Configure Supabase to submit advertising applications.' },
+      { error: apiTranslate(locale, 'apiErrors.supabaseNotConfigured') },
       { status: 503 }
     );
   }
   if (!session.user) {
-    return NextResponse.json({ error: 'Please sign in to apply for advertising.' }, { status: 401 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.signInToAdvertise') }, { status: 401 });
   }
 
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.invalidJson') }, { status: 400 });
   }
 
   const parsed = campaignCreateSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: 'Validation failed.', details: parsed.error.flatten().fieldErrors },
+      { error: apiTranslate(locale, 'apiErrors.validationFailed'), details: parsed.error.flatten().fieldErrors },
       { status: 400 }
     );
   }
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
-    return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.databaseUnavailable') }, { status: 503 });
   }
 
   // Strictly enforce unpaid / awaiting_verification on creation — NEVER fake paid confirmations
@@ -96,7 +99,7 @@ export async function POST(request: NextRequest) {
 
   if (error) {
     console.error('[api/v1/advertising/campaigns POST]', error.message);
-    return NextResponse.json({ error: 'Could not submit campaign application.' }, { status: 500 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.campaignSubmitFailed') }, { status: 500 });
   }
 
   return NextResponse.json({ campaign: data }, { status: 201 });

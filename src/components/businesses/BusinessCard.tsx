@@ -1,8 +1,11 @@
+'use client';
+
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import type { Business } from '@/types/database';
 import { resolveImageUrl } from '@/lib/services/storage';
-import { BUSINESS_CATEGORY_LABELS } from '@/lib/utils/format';
+import { useLanguage } from '@/i18n/useLanguage';
+import { getBusinessCategoryLabel } from '@/i18n/translate';
 import { SafeImage } from '@/components/ui/SafeImage';
 
 interface BusinessCardProps {
@@ -10,17 +13,18 @@ interface BusinessCardProps {
 }
 
 export function BusinessCard({ business }: BusinessCardProps) {
+  const { locale, t } = useLanguage();
   const imageUrl = resolveImageUrl(business.image_path, 'business-images');
   const locationText = business.location
     ? `${business.location.town}, ${business.location.district}`
-    : 'Kigezi Region';
+    : t('common.kigeziRegion');
 
   return (
     <article className="group flex h-full flex-col overflow-hidden bg-stone transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[var(--shadow-card-hover)]">
       <Link
         href={`/businesses/${business.slug}`}
         className="block aspect-[4/3] w-full overflow-hidden bg-cream"
-        aria-label={`View ${business.name}`}
+        aria-label={`${t('common.view')} ${business.name}`}
       >
         <SafeImage
           src={imageUrl}
@@ -31,8 +35,8 @@ export function BusinessCard({ business }: BusinessCardProps) {
 
       <div className="flex flex-1 flex-col p-6">
         <div className="flex items-center gap-1.5 text-xs text-muted">
-          <span className="font-medium text-raspberry">
-            {BUSINESS_CATEGORY_LABELS[business.category]}
+          <span className="font-medium text-raspberry truncate">
+            {getBusinessCategoryLabel(locale, business.category)}
           </span>
           <span aria-hidden="true">·</span>
           <span className="truncate">{locationText}</span>
@@ -52,16 +56,16 @@ export function BusinessCard({ business }: BusinessCardProps) {
         <div className="mt-auto pt-5 flex items-center justify-between gap-2 border-t border-line/80 text-xs">
           <span className={business.verification_status === 'verified' ? 'font-semibold text-raspberry' : 'text-muted'}>
             {business.verification_status === 'verified'
-              ? 'Verified business'
+              ? t('common.verifiedBusiness')
               : business.is_demo
-              ? 'Demo listing · Unverified'
-              : 'Pending verification'}
+              ? t('common.demoUnverified')
+              : t('common.pendingVerification')}
           </span>
           <Link
             href={`/businesses/${business.slug}`}
             className="editorial-link font-semibold text-ink hover:text-raspberry whitespace-nowrap shrink-0"
           >
-            View profile
+            {t('businesses.viewProfile')}
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>

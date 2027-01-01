@@ -17,6 +17,7 @@ import type { Product } from '@/types/database';
 import { buildWhatsAppLink, cn, formatNumber, formatUGX } from '@/lib/utils/format';
 import { Button, buttonClasses } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { useLanguage } from '@/i18n/useLanguage';
 
 interface ProductPurchasePanelProps {
   product: Product;
@@ -29,6 +30,7 @@ export function ProductPurchasePanel({
   isAuthenticated,
   supabaseConfigured,
 }: ProductPurchasePanelProps) {
+  const { t } = useLanguage();
   const minQty = Math.max(1, product.minimum_order_quantity || 1);
   const maxQty = Math.max(minQty, product.available_quantity);
   const [quantity, setQuantity] = useState<number>(minQty);
@@ -48,7 +50,12 @@ export function ProductPurchasePanel({
   const estimatedTotal = quantity * product.price;
   const waLink = buildWhatsAppLink(
     product.seller?.phone,
-    `Hello, I saw "${product.name}" on Kigezi MarketLink (${formatUGX(product.price)} / ${product.unit}) and would like to enquire about ${quantity} ${product.unit}.`
+    t('extraLabels.whatsappGreetingProduct', {
+      name: product.name,
+      price: formatUGX(product.price),
+      unit: product.unit,
+      qty: quantity,
+    })
   );
 
   async function handleOrderSubmit(e: React.FormEvent) {
@@ -56,13 +63,19 @@ export function ProductPurchasePanel({
     setOrderFeedback(null);
 
     if (quantity < minQty) {
-      setOrderFeedback({ type: 'err', text: `Minimum order quantity is ${minQty} ${product.unit}.` });
+      setOrderFeedback({
+        type: 'err',
+        text: t('productDetail.minOrderError', { min: minQty, unit: product.unit }),
+      });
       return;
     }
     if (quantity > product.available_quantity) {
       setOrderFeedback({
         type: 'err',
-        text: `Only ${product.available_quantity} ${product.unit} currently available.`,
+        text: t('productDetail.maxStockError', {
+          avail: product.available_quantity,
+          unit: product.unit,
+        }),
       });
       return;
     }
@@ -82,16 +95,21 @@ export function ProductPurchasePanel({
       });
       const json = await res.json();
       if (!res.ok) {
-        setOrderFeedback({ type: 'err', text: json.error || 'Could not submit purchase request.' });
+        setOrderFeedback({
+          type: 'err',
+          text: json.error || t('productDetail.orderSubmitFailed'),
+        });
       } else {
         setOrderFeedback({
           type: 'ok',
-          text: `Purchase request ${json.order?.order_number || ''} submitted. Payment is arranged directly with the seller.`,
+          text: t('productDetail.orderSubmitSuccess', {
+            orderNum: json.order?.order_number || '',
+          }),
         });
         setNotes('');
       }
     } catch {
-      setOrderFeedback({ type: 'err', text: 'Network error. Please try again.' });
+      setOrderFeedback({ type: 'err', text: t('common.networkError') });
     } finally {
       setOrderBusy(false);
     }
@@ -114,13 +132,16 @@ export function ProductPurchasePanel({
       });
       const json = await res.json();
       if (!res.ok) {
-        setEnquiryFeedback({ type: 'err', text: json.error || 'Could not send enquiry.' });
+        setEnquiryFeedback({
+          type: 'err',
+          text: json.error || t('productDetail.enquiryFailed'),
+        });
       } else {
-        setEnquiryFeedback({ type: 'ok', text: 'Enquiry sent to the seller.' });
+        setEnquiryFeedback({ type: 'ok', text: t('productDetail.enquirySuccess') });
         setEnquiryText('');
       }
     } catch {
-      setEnquiryFeedback({ type: 'err', text: 'Network error. Please try again.' });
+      setEnquiryFeedback({ type: 'err', text: t('common.networkError') });
     } finally {
       setEnquiryBusy(false);
     }
@@ -141,12 +162,12 @@ export function ProductPurchasePanel({
       );
       const json = await res.json();
       if (!res.ok) {
-        setFavFeedback(json.error || 'Sign in to save favourites.');
+        setFavFeedback(json.error || t('productDetail.favouriteLoginRequired'));
         return;
       }
       setFavSaved(!favSaved);
     } catch {
-      setFavFeedback('Network error updating favourites.');
+      setFavFeedback(t('productDetail.favouriteError'));
     }
   }
 
@@ -160,14 +181,21 @@ export function ProductPurchasePanel({
             {formatUGX(product.price)}
           </p>
           <p className="mt-2 text-sm text-muted">
-            per {product.unit} · Minimum order {formatNumber(minQty)} {product.unit}
+            {t('productDetail.minOrderSummary', {
+              unit: product.unit,
+              count: formatNumber(minQty),
+            })}
           </p>
         </div>
         <motion.button
           type="button"
           whileTap={{ scale: 0.92 }}
           onClick={handleToggleFavourite}
-          aria-label={favSaved ? 'Remove from favourites' : 'Save to favourites'}
+          aria-label={
+            favSaved
+              ? t('productDetail.removeFavourite')
+              : t('productDetail.saveFavourite')
+          }
           aria-pressed={favSaved}
           className={cn(
             'inline-flex h-11 w-11 items-center justify-center rounded-none border transition-colors cursor-pointer shrink-0',
@@ -184,7 +212,7 @@ export function ProductPurchasePanel({
 
       <div className="space-y-2.5 text-sm">
         <div className="flex items-center justify-between gap-3">
-          <span className="text-muted">Availability</span>
+          <span className="text-muted">{t('productDetail.availability')}</span>
           <span
             className={cn(
               'font-mono text-sm font-semibold tabular-nums',
@@ -192,46 +220,51 @@ export function ProductPurchasePanel({
             )}
           >
             {available
-              ? `${formatNumber(product.available_quantity)} ${product.unit} in stock`
-              : 'Out of stock'}
+              ? t('common.inStock', {
+                  count: formatNumber(product.available_quantity),
+                  unit: product.unit,
+                })
+              : t('common.outOfStock')}
           </span>
         </div>
         <div className="flex items-center justify-between gap-3">
-          <span className="text-muted">Seller</span>
+          <span className="text-muted">{t('productDetail.seller')}</span>
           <span className="inline-flex items-center gap-1.5 font-medium text-ink">
             {product.seller?.seller_verification_status === 'verified' && (
               <ShieldCheck className="h-4 w-4 text-raspberry shrink-0" aria-hidden="true" />
             )}
-            <span>{product.seller?.full_name || 'Local Seller'}</span>
+            <span>{product.seller?.full_name || t('common.localSeller')}</span>
           </span>
         </div>
         <div className="flex items-center justify-between gap-3">
-          <span className="text-muted">Verification</span>
+          <span className="text-muted">{t('productDetail.verification')}</span>
           <span className={product.seller?.seller_verification_status === 'verified' ? 'font-medium text-raspberry' : 'text-muted'}>
             {product.seller?.seller_verification_status === 'verified'
-              ? 'Verified seller'
-              : 'Pending verification'}
+              ? t('common.verifiedSeller')
+              : t('common.pendingVerification')}
           </span>
         </div>
         {product.is_demo && (
           <p className="bg-cream px-3 py-2 text-xs font-medium text-raspberry">
-            Demonstration listing — live ordering activates once Supabase is connected.
+            {t('productDetail.demoOrderNotice')}
           </p>
         )}
       </div>
 
       <form onSubmit={handleOrderSubmit} className="space-y-4 border-t border-line pt-5">
-        <p className="font-display text-base font-semibold text-ink">Submit purchase request</p>
+        <p className="font-display text-base font-semibold text-ink">
+          {t('productDetail.submitPurchaseRequest')}
+        </p>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1">
             <label htmlFor="order-qty" className="text-xs font-semibold text-muted">
-              Quantity ({product.unit})
+              {t('productDetail.quantityUnit', { unit: product.unit })}
             </label>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                aria-label="Decrease quantity"
+                aria-label={t('productDetail.decreaseQty')}
                 onClick={() => setQuantity((q) => Math.max(minQty, q - 1))}
                 disabled={quantity <= minQty}
                 className="inline-flex h-11 w-10 items-center justify-center rounded-none border border-line-strong bg-ivory text-ink hover:border-raspberry hover:text-raspberry disabled:opacity-40 cursor-pointer shrink-0"
@@ -251,7 +284,7 @@ export function ProductPurchasePanel({
               />
               <button
                 type="button"
-                aria-label="Increase quantity"
+                aria-label={t('productDetail.increaseQty')}
                 onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
                 disabled={quantity >= maxQty}
                 className="inline-flex h-11 w-10 items-center justify-center rounded-none border border-line-strong bg-ivory text-ink hover:border-raspberry hover:text-raspberry disabled:opacity-40 cursor-pointer shrink-0"
@@ -263,14 +296,14 @@ export function ProductPurchasePanel({
 
           <div className="space-y-1">
             <label htmlFor="order-phone" className="text-xs font-semibold text-muted">
-              Your phone
+              {t('productDetail.yourPhone')}
             </label>
             <Input
               id="order-phone"
               type="tel"
               value={buyerPhone}
               onChange={(e) => setBuyerPhone(e.target.value)}
-              placeholder="+256 7XX XXX XXX"
+              placeholder={t('productDetail.phonePlaceholder')}
               required
             />
           </div>
@@ -278,52 +311,52 @@ export function ProductPurchasePanel({
 
         <div className="space-y-1">
           <label htmlFor="order-location" className="text-xs font-semibold text-muted">
-            Pickup or delivery location
+            {t('productDetail.pickupLocation')}
           </label>
           <Input
             id="order-location"
             type="text"
             value={deliveryLocation}
             onChange={(e) => setDeliveryLocation(e.target.value)}
-            placeholder="e.g., Kabale Central Market or Mwanjari"
+            placeholder={t('productDetail.pickupPlaceholder')}
             required
           />
         </div>
 
         <div className="space-y-1">
           <label htmlFor="order-notes" className="text-xs font-semibold text-muted">
-            Notes (optional)
+            {t('productDetail.notesOptional')}
           </label>
           <Input
             id="order-notes"
             type="text"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Preferred pickup date or packing details"
+            placeholder={t('productDetail.notesPlaceholder')}
           />
         </div>
 
         <div className="flex items-center justify-between bg-stone px-4 py-3 text-sm">
-          <span className="text-muted">Estimated total</span>
+          <span className="text-muted">{t('productDetail.estimatedTotal')}</span>
           <span className="font-mono text-base font-semibold text-raspberry tabular-nums">
             {formatUGX(estimatedTotal)}
           </span>
         </div>
 
         <p className="text-xs leading-relaxed text-muted">
-          Payment is arranged directly between buyer and seller. Online Mobile Money is not yet live.
+          {t('productDetail.paymentNotice')}
         </p>
 
         {!supabaseConfigured ? (
           <Button type="submit" variant="primary" size="lg" loading={orderBusy} className="w-full">
-            Request order (requires Supabase)
+            {t('productDetail.requestRequiresSupabase')}
           </Button>
         ) : !isAuthenticated ? (
           <Link
             href="/auth/login"
             className={buttonClasses({ variant: 'primary', size: 'lg', className: 'w-full' })}
           >
-            Sign in to request order
+            {t('productDetail.signInToOrder')}
           </Link>
         ) : (
           <Button
@@ -334,7 +367,7 @@ export function ProductPurchasePanel({
             disabled={!available}
             className="w-full"
           >
-            Submit purchase request
+            {t('productDetail.submitPurchaseRequest')}
           </Button>
         )}
 
@@ -366,13 +399,13 @@ export function ProductPurchasePanel({
           className={buttonClasses({ variant: 'outline', size: 'md', className: 'w-full' })}
         >
           <MessageCircle className="h-4 w-4" aria-hidden="true" />
-          Enquire via WhatsApp
+          {t('productDetail.enquireWhatsApp')}
         </a>
       )}
 
       <form onSubmit={handleEnquirySubmit} className="space-y-3 border-t border-line pt-5">
         <label htmlFor="seller-enquiry" className="block font-display text-base font-semibold text-ink">
-          Ask seller a question
+          {t('productDetail.askSellerTitle')}
         </label>
         <textarea
           id="seller-enquiry"
@@ -380,12 +413,12 @@ export function ProductPurchasePanel({
           onChange={(e) => setEnquiryText(e.target.value)}
           rows={3}
           required
-          placeholder="Ask about harvest date, bulk pricing, or transport options..."
+          placeholder={t('productDetail.askSellerPlaceholder')}
           className="w-full rounded-none border border-line-strong bg-ivory p-3.5 text-sm text-ink placeholder:text-muted/80 transition-colors focus:border-raspberry focus:bg-white focus:outline-none focus:ring-2 focus:ring-raspberry/15"
         />
         <Button type="submit" variant="secondary" size="md" loading={enquiryBusy}>
           <Send className="h-3.5 w-3.5" aria-hidden="true" />
-          Send enquiry
+          {t('productDetail.sendEnquiry')}
         </Button>
 
         {enquiryFeedback && (

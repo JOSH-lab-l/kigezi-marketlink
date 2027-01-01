@@ -6,6 +6,7 @@ import type { AppRole } from '@/types/database';
 import { cn } from '@/lib/utils/format';
 import { SignOutButton } from '@/components/dashboard/SignOutButton';
 import { BrandLogo } from '@/components/layout/BrandLogo';
+import { useLanguage } from '@/i18n/useLanguage';
 
 interface DashboardShellProps {
   roles: AppRole[];
@@ -13,15 +14,16 @@ interface DashboardShellProps {
 }
 
 export function DashboardShell({ roles, children }: DashboardShellProps) {
+  const { t } = useLanguage();
   const pathname = usePathname();
   const isAdmin = roles.includes('admin');
 
   const navItems = [
-    { href: '/dashboard', label: 'Overview' },
-    { href: '/dashboard/seller', label: 'Seller Studio' },
-    { href: '/dashboard/business', label: 'My Business' },
-    { href: '/dashboard/profile', label: 'Profile & Settings' },
-    ...(isAdmin ? [{ href: '/admin', label: 'Admin Console' }] : []),
+    { href: '/dashboard', label: t('dashboard.overview') },
+    { href: '/dashboard/seller', label: t('dashboard.sellerStudio') },
+    { href: '/dashboard/business', label: t('dashboard.myBusiness') },
+    { href: '/dashboard/profile', label: t('dashboard.profileSettings') },
+    ...(isAdmin ? [{ href: '/admin', label: t('dashboard.adminConsole') }] : []),
   ];
 
   return (
@@ -29,10 +31,10 @@ export function DashboardShell({ roles, children }: DashboardShellProps) {
       <aside className="lg:col-span-3">
         <div className="rounded-xl border border-line bg-white p-4">
           <div className="mb-3 flex flex-col items-start gap-2 border-b border-line px-2 pb-3">
-            <Link href="/" aria-label="Kigezi MarketLink Home">
-              <BrandLogo tone="dark" size="dashboard" />
+            <Link href="/" aria-label={t('common.brandName')}>
+              <BrandLogo tone="dark" size="dashboard" alt={t('extraLabels.brandLogoAlt')} />
             </Link>
-            <p className="text-xs font-semibold text-muted">Workspace</p>
+            <p className="text-xs font-semibold text-muted">{t('dashboard.workspace')}</p>
           </div>
           <nav className="flex flex-col gap-1">
             {navItems.map((item) => {

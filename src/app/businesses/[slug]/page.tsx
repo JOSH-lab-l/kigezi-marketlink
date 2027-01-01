@@ -17,13 +17,15 @@ import {
   getRelatedBusinesses,
 } from '@/lib/services/marketplace';
 import { resolveImageUrl } from '@/lib/services/storage';
-import { buildWhatsAppLink, BUSINESS_CATEGORY_LABELS } from '@/lib/utils/format';
+import { buildWhatsAppLink } from '@/lib/utils/format';
 import { DemoBanner } from '@/components/ui/DemoBanner';
 import { SafeImage } from '@/components/ui/SafeImage';
 import { buttonClasses } from '@/components/ui/Button';
 import { ProductCard } from '@/components/marketplace/ProductCard';
 import { BusinessCard } from '@/components/businesses/BusinessCard';
 import { Reveal, StaggerGrid, StaggerItem } from '@/components/ui/Reveal';
+import { getServerI18n } from '@/i18n/server';
+import { getBusinessCategoryLabel } from '@/i18n/translate';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,8 +35,11 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const { business } = await getBusinessBySlug(slug);
-  if (!business) return { title: 'Business Not Found' };
+  const [{ business }, { t }] = await Promise.all([
+    getBusinessBySlug(slug),
+    getServerI18n(),
+  ]);
+  if (!business) return { title: t('meta.businessNotFoundTitle') };
   return {
     title: business.name,
     description: business.description.slice(0, 160),
@@ -47,7 +52,10 @@ export default async function BusinessDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { business, source } = await getBusinessBySlug(slug);
+  const [{ business, source }, { locale, t }] = await Promise.all([
+    getBusinessBySlug(slug),
+    getServerI18n(),
+  ]);
   if (!business) notFound();
 
   const [{ items: products }, relatedBusinesses] = await Promise.all([
@@ -58,10 +66,10 @@ export default async function BusinessDetailPage({
   const coverUrl = resolveImageUrl(business.image_path, 'business-images');
   const locationText = business.location
     ? `${business.location.town}, ${business.location.district}`
-    : 'Kigezi Region';
+    : t('common.kigeziRegion');
   const waLink = buildWhatsAppLink(
     business.whatsapp || business.phone,
-    `Hello ${business.name}, I found your profile on Kigezi MarketLink.`
+    t('extraLabels.whatsappGreetingBusiness', { name: business.name })
   );
   const initials = business.name
     .split(/\s+/)
@@ -69,18 +77,20 @@ export default async function BusinessDetailPage({
     .map((w) => w[0]?.toUpperCase() || '')
     .join('');
 
+  const categoryLabel = getBusinessCategoryLabel(locale, business.category);
+
   return (
     <div>
       <DemoBanner source={source} />
 
       <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+        <nav aria-label={t('extraLabels.breadcrumbAria')} className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
           <Link href="/" className="editorial-link hover:text-raspberry">
-            Home
+            {t('nav.home')}
           </Link>
           <ChevronRight className="h-3.5 w-3.5 text-line-strong" aria-hidden="true" />
           <Link href="/businesses" className="editorial-link hover:text-raspberry">
-            Business Directory
+            {t('nav.businessDirectory')}
           </Link>
           <ChevronRight className="h-3.5 w-3.5 text-line-strong" aria-hidden="true" />
           <span className="font-semibold text-ink truncate max-w-[220px] sm:max-w-sm">
@@ -108,15 +118,15 @@ export default async function BusinessDetailPage({
                 </div>
                 <div className="min-w-0 pt-1">
                   <p className="text-xs font-semibold uppercase tracking-[0.12em] text-raspberry">
-                    {BUSINESS_CATEGORY_LABELS[business.category]} · {locationText}
-                    {business.is_demo ? ' · Demo listing' : ''}
+                    {categoryLabel} · {locationText}
+                    {business.is_demo ? ` · ${t('common.demoListing')}` : ''}
                   </p>
                   <h1 className="mt-1 flex flex-wrap items-center gap-2 font-display text-3xl font-medium tracking-[-0.03em] text-ink sm:text-4xl">
                     <span>{business.name}</span>
                     {business.verification_status === 'verified' && (
                       <ShieldCheck
                         className="h-5 w-5 text-raspberry shrink-0"
-                        aria-label="Verified business"
+                        aria-label={t('common.verifiedBusiness')}
                       />
                     )}
                   </h1>
@@ -130,7 +140,7 @@ export default async function BusinessDetailPage({
                     className={buttonClasses({ variant: 'primary', size: 'md' })}
                   >
                     <Phone className="h-4 w-4" aria-hidden="true" />
-                    Call business
+                    {t('businessDetail.callBusiness')}
                   </a>
                 )}
                 {waLink && (
@@ -144,7 +154,7 @@ export default async function BusinessDetailPage({
                     })}
                   >
                     <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    WhatsApp
+                    {t('businessDetail.whatsApp')}
                   </a>
                 )}
                 {!business.phone && !waLink && (
@@ -152,7 +162,7 @@ export default async function BusinessDetailPage({
                     href="/contact"
                     className={buttonClasses({ variant: 'outline', size: 'md' })}
                   >
-                    Contact platform
+                    {t('businessDetail.contactPlatform')}
                   </Link>
                 )}
               </div>
@@ -164,7 +174,7 @@ export default async function BusinessDetailPage({
           <Reveal className="lg:col-span-7">
             <div className="border-t border-line pt-7">
               <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-ink">
-                About {business.name}
+                {t('businessDetail.aboutBusiness', { name: business.name })}
               </h2>
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted sm:text-[15px] whitespace-pre-line">
                 {business.description}
@@ -175,13 +185,13 @@ export default async function BusinessDetailPage({
           <Reveal delay={0.06} className="lg:col-span-5">
             <div className="bg-stone p-7">
               <h2 className="font-display text-xl font-semibold text-ink">
-                Business details
+                {t('businessDetail.businessDetails')}
               </h2>
               <dl className="mt-4 divide-y divide-line text-sm">
                 <div className="flex items-start justify-between gap-4 py-3.5">
                   <dt className="flex items-center gap-2 text-muted shrink-0">
                     <ShieldCheck className="h-4 w-4 text-raspberry" aria-hidden="true" />
-                    Status
+                    {t('businessDetail.status')}
                   </dt>
                   <dd
                     className={
@@ -191,17 +201,17 @@ export default async function BusinessDetailPage({
                     }
                   >
                     {business.verification_status === 'verified'
-                      ? 'Verified business'
+                      ? t('common.verifiedBusiness')
                       : business.is_demo
-                      ? 'Demo · Unverified'
-                      : 'Verification pending'}
+                      ? t('common.demoUnverified')
+                      : t('common.pendingVerification')}
                   </dd>
                 </div>
 
                 <div className="flex items-start justify-between gap-4 py-3.5">
                   <dt className="flex items-center gap-2 text-muted shrink-0">
                     <MapPin className="h-4 w-4 text-raspberry" aria-hidden="true" />
-                    Location
+                    {t('businessDetail.location')}
                   </dt>
                   <dd className="text-right font-medium text-ink">
                     {business.address_line ? `${business.address_line}, ` : ''}
@@ -213,7 +223,7 @@ export default async function BusinessDetailPage({
                   <div className="flex items-start justify-between gap-4 py-3.5">
                     <dt className="flex items-center gap-2 text-muted shrink-0">
                       <Clock className="h-4 w-4 text-raspberry" aria-hidden="true" />
-                      Hours
+                      {t('businessDetail.hours')}
                     </dt>
                     <dd className="text-right font-medium text-ink">
                       {business.operating_hours}
@@ -225,7 +235,7 @@ export default async function BusinessDetailPage({
                   <div className="flex items-start justify-between gap-4 py-3.5">
                     <dt className="flex items-center gap-2 text-muted shrink-0">
                       <Phone className="h-4 w-4 text-raspberry" aria-hidden="true" />
-                      Phone
+                      {t('businessDetail.phone')}
                     </dt>
                     <dd className="text-right font-mono font-medium text-raspberry tabular-nums">
                       <a href={`tel:${business.phone}`} className="editorial-link">
@@ -239,7 +249,7 @@ export default async function BusinessDetailPage({
                   <div className="flex items-start justify-between gap-4 py-3.5">
                     <dt className="flex items-center gap-2 text-muted shrink-0">
                       <Mail className="h-4 w-4 text-raspberry" aria-hidden="true" />
-                      Email
+                      {t('businessDetail.email')}
                     </dt>
                     <dd className="text-right font-medium text-raspberry break-all">
                       <a href={`mailto:${business.email}`} className="hover:underline">
@@ -252,7 +262,7 @@ export default async function BusinessDetailPage({
 
               {!business.phone && !waLink && (
                 <p className="mt-4 text-xs text-muted">
-                  No direct phone contact has been attached to this profile yet.
+                  {t('businessDetail.noPhoneNote')}
                 </p>
               )}
             </div>
@@ -264,17 +274,17 @@ export default async function BusinessDetailPage({
             <Reveal className="flex items-end justify-between gap-4">
               <div>
                 <h2 className="font-display text-3xl font-medium tracking-[-0.03em] text-ink">
-                  Available products &amp; produce
+                  {t('businessDetail.availableProducts')}
                 </h2>
                 <p className="mt-1 text-sm text-muted">
-                  Approved marketplace listings associated with {business.name}.
+                  {t('businessDetail.availableProductsSub', { name: business.name })}
                 </p>
               </div>
               <Link
                 href="/marketplace"
                 className="editorial-link text-sm font-semibold text-ink hover:text-raspberry whitespace-nowrap shrink-0"
               >
-                Full marketplace
+                {t('businessDetail.fullMarketplace')}
               </Link>
             </Reveal>
             <StaggerGrid className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -292,17 +302,17 @@ export default async function BusinessDetailPage({
             <Reveal className="flex items-end justify-between gap-4">
               <div>
                 <h2 className="font-display text-3xl font-medium tracking-[-0.03em] text-ink">
-                  More Kigezi businesses
+                  {t('businessDetail.moreBusinesses')}
                 </h2>
                 <p className="mt-1 text-sm text-muted">
-                  Discover other active enterprises across the region.
+                  {t('businessDetail.moreBusinessesSub')}
                 </p>
               </div>
               <Link
                 href="/businesses"
                 className="editorial-link text-sm font-semibold text-ink hover:text-raspberry whitespace-nowrap shrink-0"
               >
-                Open directory
+                {t('common.openDirectory')}
               </Link>
             </Reveal>
             <StaggerGrid className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

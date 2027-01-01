@@ -2,7 +2,14 @@
 
 import { useState } from 'react';
 import type { Enquiry, LocationItem, Order, Product, ProductCategory } from '@/types/database';
-import { formatUGX, ORDER_STATUS_LABELS } from '@/lib/utils/format';
+import { formatUGX } from '@/lib/utils/format';
+import { useLanguage } from '@/i18n/useLanguage';
+import {
+  getDistrictLabel,
+  getOrderStatusLabel,
+  getProductCategoryDisplayName,
+  getStatusLabel,
+} from '@/i18n/translate';
 
 interface SellerStudioClientProps {
   categories: ProductCategory[];
@@ -21,6 +28,7 @@ export function SellerStudioClient({
   initialEnquiries,
   supabaseConfigured,
 }: SellerStudioClientProps) {
+  const { locale, t } = useLanguage();
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [orders, setOrders] = useState<Order[]>(initialOrders);
   const [enquiries, setEnquiries] = useState<Enquiry[]>(initialEnquiries);
@@ -31,7 +39,7 @@ export function SellerStudioClient({
   const [categoryId, setCategoryId] = useState(categories[0]?.id || '');
   const [locationId, setLocationId] = useState(locations[0]?.id || '');
   const [price, setPrice] = useState('');
-  const [unit, setUnit] = useState('100kg bag');
+  const [unit, setUnit] = useState(() => t('extraLabels.sellerDefaultUnit'));
   const [quantity, setQuantity] = useState('10');
   const [minOrder, setMinOrder] = useState('1');
   const [busy, setBusy] = useState(false);
@@ -58,19 +66,19 @@ export function SellerStudioClient({
       });
       const json = await res.json();
       if (!res.ok) {
-        setFeedback({ type: 'err', text: json.error || 'Could not publish product.' });
+        setFeedback({ type: 'err', text: json.error || t('seller.createFailed') });
       } else {
         setProducts((prev) => [json.product, ...prev]);
         setFeedback({
           type: 'ok',
-          text: 'Listing created and submitted for moderator approval.',
+          text: t('seller.createSuccess'),
         });
         setName('');
         setDescription('');
         setPrice('');
       }
     } catch {
-      setFeedback({ type: 'err', text: 'Network error creating listing.' });
+      setFeedback({ type: 'err', text: t('seller.createNetworkError') });
     } finally {
       setBusy(false);
     }
@@ -80,16 +88,16 @@ export function SellerStudioClient({
     const res = await fetch(`/api/v1/products/${id}`, { method: 'DELETE' });
     const json = await res.json();
     if (!res.ok) {
-      setFeedback({ type: 'err', text: json.error || 'Could not archive product.' });
+      setFeedback({ type: 'err', text: json.error || t('seller.archiveFailed') });
       return;
     }
     setProducts((prev) =>
       prev.map((p) => (p.id === id ? { ...p, status: 'archived' } : p))
     );
-    setFeedback({ type: 'ok', text: 'Product archived.' });
+    setFeedback({ type: 'ok', text: t('seller.archiveSuccess') });
   }
 
-  async function handleOrderStatus(id: string, status: string) {
+  async function handleOrderStatus(id: string, status: Order['status']) {
     const res = await fetch(`/api/v1/orders/${id}/status`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -97,13 +105,16 @@ export function SellerStudioClient({
     });
     const json = await res.json();
     if (!res.ok) {
-      setFeedback({ type: 'err', text: json.error || 'Could not update order.' });
+      setFeedback({ type: 'err', text: json.error || t('seller.orderUpdateFailed') });
       return;
     }
     setOrders((prev) =>
       prev.map((o) => (o.id === id ? { ...o, status: json.order.status } : o))
     );
-    setFeedback({ type: 'ok', text: `Order updated to ${status.replace(/_/g, ' ')}.` });
+    setFeedback({
+      type: 'ok',
+      text: t('seller.orderUpdated', { status: getOrderStatusLabel(locale, status) }),
+    });
   }
 
   async function handleEnquiryReply(id: string, reply: string) {
@@ -114,7 +125,7 @@ export function SellerStudioClient({
     });
     const json = await res.json();
     if (!res.ok) {
-      setFeedback({ type: 'err', text: json.error || 'Could not send reply.' });
+      setFeedback({ type: 'err', text: json.error || t('seller.replyFailed') });
       return;
     }
     setEnquiries((prev) =>
@@ -122,21 +133,21 @@ export function SellerStudioClient({
         eq.id === id ? { ...eq, seller_response: reply, status: 'responded' } : eq
       )
     );
-    setFeedback({ type: 'ok', text: 'Reply sent to customer.' });
+    setFeedback({ type: 'ok', text: t('seller.replySent') });
   }
 
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-display text-2xl font-bold text-ink">Seller Studio</h1>
+        <h1 className="font-display text-2xl font-bold text-ink">{t('seller.title')}</h1>
         <p className="mt-1 text-sm text-muted">
-          Add produce listings, manage stock quantities, and respond to incoming orders and enquiries.
+          {t('seller.subtitle')}
         </p>
       </div>
 
       {!supabaseConfigured && (
         <div className="rounded-xl border border-gold/50 bg-cream p-4 text-sm text-ink">
-          Connect Supabase environment variables to publish live listings, upload images, and manage real customer orders.
+          {t('seller.previewNote')}
         </div>
       )}
 
@@ -153,21 +164,21 @@ export function SellerStudioClient({
       )}
 
       <form onSubmit={handleCreateProduct} className="space-y-4 rounded-xl border border-line bg-white p-6">
-        <h2 className="font-display text-lg font-semibold text-ink">Publish new produce listing</h2>
+        <h2 className="font-display text-lg font-semibold text-ink">{t('seller.publishTitle')}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1 text-xs font-medium text-muted">
-            Product name
+            {t('seller.productName')}
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              placeholder="e.g., Fresh Kabale Irish Potatoes"
+              placeholder={t('seller.productPlaceholder')}
               className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
             />
           </label>
           <label className="space-y-1 text-xs font-medium text-muted">
-            Category
+            {t('seller.category')}
             <select
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
@@ -175,14 +186,16 @@ export function SellerStudioClient({
               className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
             >
               {categories.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
+                <option key={c.id} value={c.id}>
+                  {getProductCategoryDisplayName(locale, c.name, c.slug)}
+                </option>
               ))}
             </select>
           </label>
         </div>
         <div className="grid gap-4 sm:grid-cols-4">
           <label className="space-y-1 text-xs font-medium text-muted">
-            Price (UGX)
+            {t('seller.priceUgx')}
             <input
               type="number"
               min="1"
@@ -193,18 +206,18 @@ export function SellerStudioClient({
             />
           </label>
           <label className="space-y-1 text-xs font-medium text-muted">
-            Unit
+            {t('seller.unit')}
             <input
               type="text"
               value={unit}
               onChange={(e) => setUnit(e.target.value)}
               required
-              placeholder="kg, bag, crate"
+              placeholder={t('seller.unitPlaceholder')}
               className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
             />
           </label>
           <label className="space-y-1 text-xs font-medium text-muted">
-            Stock qty
+            {t('seller.stockQty')}
             <input
               type="number"
               min="0"
@@ -215,7 +228,7 @@ export function SellerStudioClient({
             />
           </label>
           <label className="space-y-1 text-xs font-medium text-muted">
-            Min order
+            {t('seller.minOrder')}
             <input
               type="number"
               min="1"
@@ -227,7 +240,7 @@ export function SellerStudioClient({
           </label>
         </div>
         <label className="block space-y-1 text-xs font-medium text-muted">
-          Location
+          {t('seller.location')}
           <select
             value={locationId}
             onChange={(e) => setLocationId(e.target.value)}
@@ -235,46 +248,48 @@ export function SellerStudioClient({
           >
             {locations.map((loc) => (
               <option key={loc.id} value={loc.id}>
-                {loc.town}, {loc.district}
+                {loc.town}, {getDistrictLabel(locale, loc.district)}
               </option>
             ))}
           </select>
         </label>
         <label className="block space-y-1 text-xs font-medium text-muted">
-          Description
+          {t('seller.description')}
           <textarea
             rows={3}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             required
             minLength={10}
-            placeholder="Describe harvest quality, variety, packing, and pickup options..."
+            placeholder={t('seller.descriptionPlaceholder')}
             className="w-full rounded-lg border border-line p-3 text-sm text-ink focus:border-raspberry focus:outline-none"
           />
         </label>
         <button
           type="submit"
           disabled={busy}
-          className="h-10 rounded-lg bg-raspberry px-5 text-sm font-semibold text-white hover:bg-ink disabled:opacity-60"
+          className="h-10 rounded-lg bg-raspberry px-5 text-sm font-semibold text-white hover:bg-ink disabled:opacity-60 cursor-pointer"
         >
-          {busy ? 'Publishing…' : 'Create listing'}
+          {busy ? t('seller.publishing') : t('seller.createListing')}
         </button>
       </form>
 
       <section className="rounded-xl border border-line bg-white p-6">
-        <h2 className="font-display text-lg font-semibold text-ink">Your listings ({products.length})</h2>
+        <h2 className="font-display text-lg font-semibold text-ink">
+          {t('seller.yourListings', { count: products.length })}
+        </h2>
         {products.length === 0 ? (
-          <p className="mt-2 text-sm text-muted">No seller listings yet.</p>
+          <p className="mt-2 text-sm text-muted">{t('seller.noListings')}</p>
         ) : (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-line text-xs text-muted">
                 <tr>
-                  <th className="py-2 pr-4 font-medium">Product</th>
-                  <th className="py-2 pr-4 font-medium text-right">Price</th>
-                  <th className="py-2 pr-4 font-medium text-right">Stock</th>
-                  <th className="py-2 pr-4 font-medium">Approval</th>
-                  <th className="py-2 font-medium text-right">Action</th>
+                  <th className="py-2 pr-4 font-medium">{t('seller.colProduct')}</th>
+                  <th className="py-2 pr-4 font-medium text-right">{t('seller.colPrice')}</th>
+                  <th className="py-2 pr-4 font-medium text-right">{t('seller.colStock')}</th>
+                  <th className="py-2 pr-4 font-medium">{t('seller.colApproval')}</th>
+                  <th className="py-2 font-medium text-right">{t('seller.colAction')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -283,15 +298,17 @@ export function SellerStudioClient({
                     <td className="py-3 pr-4 font-medium text-ink">{p.name}</td>
                     <td className="py-3 pr-4 text-right font-mono tabular-nums text-raspberry">{formatUGX(Number(p.price))}</td>
                     <td className="py-3 pr-4 text-right font-mono tabular-nums">{p.available_quantity} {p.unit}</td>
-                    <td className="py-3 pr-4 text-xs text-muted">{p.approval_status} · {p.status}</td>
+                    <td className="py-3 pr-4 text-xs text-muted">
+                      {getStatusLabel(locale, p.approval_status)} · {getStatusLabel(locale, p.status)}
+                    </td>
                     <td className="py-3 text-right">
                       {p.status !== 'archived' && (
                         <button
                           type="button"
                           onClick={() => handleArchiveProduct(p.id)}
-                          className="text-xs font-medium text-red-700 hover:underline"
+                          className="text-xs font-medium text-red-700 hover:underline cursor-pointer"
                         >
-                          Archive
+                          {t('seller.archive')}
                         </button>
                       )}
                     </td>
@@ -304,9 +321,11 @@ export function SellerStudioClient({
       </section>
 
       <section className="rounded-xl border border-line bg-white p-6">
-        <h2 className="font-display text-lg font-semibold text-ink">Incoming orders ({orders.length})</h2>
+        <h2 className="font-display text-lg font-semibold text-ink">
+          {t('seller.incomingOrders', { count: orders.length })}
+        </h2>
         {orders.length === 0 ? (
-          <p className="mt-2 text-sm text-muted">No incoming purchase requests yet.</p>
+          <p className="mt-2 text-sm text-muted">{t('seller.noOrders')}</p>
         ) : (
           <div className="mt-4 space-y-3">
             {orders.map((o) => (
@@ -314,7 +333,7 @@ export function SellerStudioClient({
                 <div className="text-sm">
                   <p className="font-mono font-semibold text-ink">{o.order_number}</p>
                   <p className="text-xs text-muted">
-                    {ORDER_STATUS_LABELS[o.status]} · <span className="font-mono tabular-nums">{formatUGX(Number(o.total_amount))}</span>
+                    {getOrderStatusLabel(locale, o.status)} · <span className="font-mono tabular-nums">{formatUGX(Number(o.total_amount))}</span>
                     {o.delivery_location ? ` · ${o.delivery_location}` : ''}
                   </p>
                 </div>
@@ -324,16 +343,16 @@ export function SellerStudioClient({
                       <button
                         type="button"
                         onClick={() => handleOrderStatus(o.id, 'accepted')}
-                        className="rounded-lg bg-raspberry px-3 py-1.5 text-xs font-semibold text-white"
+                        className="rounded-lg bg-raspberry px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
                       >
-                        Accept
+                        {t('seller.accept')}
                       </button>
                       <button
                         type="button"
                         onClick={() => handleOrderStatus(o.id, 'rejected')}
-                        className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-red-700"
+                        className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-red-700 cursor-pointer"
                       >
-                        Reject
+                        {t('seller.reject')}
                       </button>
                     </>
                   )}
@@ -341,18 +360,18 @@ export function SellerStudioClient({
                     <button
                       type="button"
                       onClick={() => handleOrderStatus(o.id, 'ready_for_collection')}
-                      className="rounded-lg bg-raspberry px-3 py-1.5 text-xs font-semibold text-white"
+                      className="rounded-lg bg-raspberry px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
                     >
-                      Mark ready
+                      {t('seller.markReady')}
                     </button>
                   )}
                   {['processing', 'ready_for_collection'].includes(o.status) && (
                     <button
                       type="button"
                       onClick={() => handleOrderStatus(o.id, 'completed')}
-                      className="rounded-lg bg-raspberry px-3 py-1.5 text-xs font-semibold text-white"
+                      className="rounded-lg bg-raspberry px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
                     >
-                      Mark completed
+                      {t('seller.markCompleted')}
                     </button>
                   )}
                 </div>
@@ -363,17 +382,23 @@ export function SellerStudioClient({
       </section>
 
       <section className="rounded-xl border border-line bg-white p-6">
-        <h2 className="font-display text-lg font-semibold text-ink">Customer enquiries ({enquiries.length})</h2>
+        <h2 className="font-display text-lg font-semibold text-ink">
+          {t('seller.customerEnquiries', { count: enquiries.length })}
+        </h2>
         {enquiries.length === 0 ? (
-          <p className="mt-2 text-sm text-muted">No enquiries yet.</p>
+          <p className="mt-2 text-sm text-muted">{t('seller.noEnquiries')}</p>
         ) : (
           <div className="mt-4 space-y-4">
             {enquiries.map((eq) => (
               <div key={eq.id} className="space-y-2 border-b border-line pb-4 text-sm">
                 <p className="font-medium text-ink">{eq.message}</p>
-                <p className="text-xs text-muted">Status: {eq.status}</p>
+                <p className="text-xs text-muted">
+                  {t('dashboard.statusPrefix', { status: getStatusLabel(locale, eq.status) })}
+                </p>
                 {eq.seller_response ? (
-                  <p className="text-xs text-raspberry">Replied: {eq.seller_response}</p>
+                  <p className="text-xs text-raspberry">
+                    {t('seller.repliedPrefix', { reply: eq.seller_response })}
+                  </p>
                 ) : (
                   <form
                     onSubmit={(e) => {
@@ -388,15 +413,15 @@ export function SellerStudioClient({
                     <input
                       name="reply"
                       type="text"
-                      placeholder="Write a reply..."
+                      placeholder={t('seller.replyPlaceholder')}
                       required
                       className="h-9 flex-1 rounded-lg border border-line px-3 text-xs focus:border-raspberry focus:outline-none"
                     />
                     <button
                       type="submit"
-                      className="h-9 rounded-lg bg-raspberry px-3 text-xs font-semibold text-white"
+                      className="h-9 rounded-lg bg-raspberry px-3 text-xs font-semibold text-white cursor-pointer"
                     >
-                      Reply
+                      {t('seller.reply')}
                     </button>
                   </form>
                 )}

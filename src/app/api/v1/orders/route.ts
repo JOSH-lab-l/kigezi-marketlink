@@ -3,19 +3,25 @@ import { getServerSession } from '@/lib/auth/session';
 import { isAdmin } from '@/lib/permissions/rbac';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { orderCreateSchema } from '@/lib/validation/schemas';
+import { apiTranslate, resolveApiLocale } from '@/i18n/api';
 
 export async function GET(request: NextRequest) {
+  const locale = resolveApiLocale(request);
   const session = await getServerSession();
   if (!session.configured) {
-    return NextResponse.json({ items: [], source: 'demo', message: 'Supabase not configured.' });
+    return NextResponse.json({
+      items: [],
+      source: 'demo',
+      message: apiTranslate(locale, 'apiErrors.supabaseNotConfigured'),
+    });
   }
   if (!session.user) {
-    return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.authRequired') }, { status: 401 });
   }
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
-    return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.databaseUnavailable') }, { status: 503 });
   }
 
   const scope = request.nextUrl.searchParams.get('scope') || 'buyer';
@@ -43,42 +49,43 @@ export async function GET(request: NextRequest) {
   const { data, error } = await query;
   if (error) {
     console.error('[api/v1/orders GET]', error.message);
-    return NextResponse.json({ error: 'Could not load orders.' }, { status: 500 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.ordersLoadFailed') }, { status: 500 });
   }
 
   return NextResponse.json({ items: data ?? [], source: 'supabase' });
 }
 
 export async function POST(request: NextRequest) {
+  const locale = resolveApiLocale(request);
   const session = await getServerSession();
   if (!session.configured) {
     return NextResponse.json(
-      { error: 'Supabase is not configured. Configure Supabase to submit live purchase requests.' },
+      { error: apiTranslate(locale, 'apiErrors.supabaseNotConfigured') },
       { status: 503 }
     );
   }
   if (!session.user) {
-    return NextResponse.json({ error: 'Please sign in to place a purchase request.' }, { status: 401 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.signInToOrder') }, { status: 401 });
   }
 
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.invalidJson') }, { status: 400 });
   }
 
   const parsed = orderCreateSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: 'Validation failed.', details: parsed.error.flatten().fieldErrors },
+      { error: apiTranslate(locale, 'apiErrors.validationFailed'), details: parsed.error.flatten().fieldErrors },
       { status: 400 }
     );
   }
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
-    return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.databaseUnavailable') }, { status: 503 });
   }
 
   // Transaction-safe stock decrement & server-side UGX total calculation via PostgreSQL RPC
@@ -93,7 +100,12 @@ export async function POST(request: NextRequest) {
 
   if (error) {
     return NextResponse.json(
-      { error: error.message || 'Unable to place purchase request.' },
+      {
+        error:
+          locale === 'en' && error.message
+            ? error.message
+            : apiTranslate(locale, 'apiErrors.orderCreateFailed'),
+      },
       { status: 400 }
     );
   }

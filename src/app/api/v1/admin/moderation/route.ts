@@ -3,37 +3,39 @@ import { getServerSession } from '@/lib/auth/session';
 import { isAdmin } from '@/lib/permissions/rbac';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { adminModerationSchema } from '@/lib/validation/schemas';
+import { apiTranslate, resolveApiLocale } from '@/i18n/api';
 
 export async function POST(request: NextRequest) {
+  const locale = resolveApiLocale(request);
   const session = await getServerSession();
   if (!session.configured) {
-    return NextResponse.json({ error: 'Supabase is not configured.' }, { status: 503 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.supabaseNotConfigured') }, { status: 503 });
   }
   if (!session.user) {
-    return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.authRequired') }, { status: 401 });
   }
   if (!isAdmin(session.roles)) {
-    return NextResponse.json({ error: 'Administrator privileges required.' }, { status: 403 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.adminRequired') }, { status: 403 });
   }
 
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.invalidJson') }, { status: 400 });
   }
 
   const parsed = adminModerationSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: 'Invalid moderation payload.', details: parsed.error.flatten().fieldErrors },
+      { error: apiTranslate(locale, 'apiErrors.invalidModerationPayload'), details: parsed.error.flatten().fieldErrors },
       { status: 400 }
     );
   }
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
-    return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.databaseUnavailable') }, { status: 503 });
   }
 
   const { entity_type, entity_id, action, note } = parsed.data;
@@ -94,7 +96,7 @@ export async function POST(request: NextRequest) {
 
   if (updateError) {
     console.error('[api/v1/admin/moderation]', updateError);
-    return NextResponse.json({ error: 'Moderation update failed.' }, { status: 500 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.moderationFailed') }, { status: 500 });
   }
 
   await supabase.from('audit_logs').insert({

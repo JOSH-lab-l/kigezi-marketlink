@@ -24,6 +24,8 @@ import { BusinessCard } from '@/components/businesses/BusinessCard';
 import { BusinessCardSkeleton } from '@/components/ui/Skeleton';
 import { Button, buttonClasses } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Input';
+import { useLanguage } from '@/i18n/useLanguage';
+import { getBusinessCategoryLabel, getDistrictLabel } from '@/i18n/translate';
 
 interface BusinessExplorerProps {
   businesses: Business[];
@@ -56,6 +58,7 @@ export function BusinessExplorer({
   source,
   initialFilters,
 }: BusinessExplorerProps) {
+  const { locale, t } = useLanguage();
   const router = useRouter();
   const searchParams = useSearchParams();
   const prefersReduced = useReducedMotion();
@@ -110,8 +113,8 @@ export function BusinessExplorer({
               type="search"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              placeholder="Search hotels, restaurants, agro-input dealers, transport..."
-              aria-label="Search local businesses"
+              placeholder={t('businesses.searchPlaceholder')}
+              aria-label={t('businesses.searchAria')}
               className="h-12 w-full rounded-none border border-line-strong bg-ivory pl-10 pr-10 text-sm text-ink placeholder:text-muted/85 transition-colors focus:border-raspberry focus:bg-white focus:outline-none focus:ring-2 focus:ring-raspberry/15"
             />
             {searchText && (
@@ -121,7 +124,7 @@ export function BusinessExplorer({
                   setSearchText('');
                   if (initialFilters.search) updateQuery({ search: null });
                 }}
-                aria-label="Clear business search"
+                aria-label={t('businesses.clearSearch')}
                 className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-raspberry-deep cursor-pointer"
               >
                 <X className="h-4 w-4" />
@@ -132,25 +135,25 @@ export function BusinessExplorer({
           <Select
             value={initialFilters.district}
             onChange={(e) => updateQuery({ district: e.target.value })}
-            aria-label="Filter businesses by district"
+            aria-label={t('marketplace.allDistricts')}
             className="h-12 sm:w-56"
           >
-            <option value="all">All Kigezi Districts</option>
+            <option value="all">{t('marketplace.allDistricts')}</option>
             {districts.map((d) => (
               <option key={d} value={d}>
-                {d}
+                {getDistrictLabel(locale, d)}
               </option>
             ))}
           </Select>
 
           <Button type="submit" variant="primary" size="lg" loading={isPending} className="h-12 px-8">
-            Search
+            {t('common.search')}
           </Button>
         </form>
 
         <div
           role="tablist"
-          aria-label="Business categories"
+          aria-label={t('businesses.allBusinesses')}
           className="flex gap-1.5 overflow-x-auto border-t border-line pt-4 pb-1 -mx-1 px-1"
         >
           <button
@@ -165,7 +168,7 @@ export function BusinessExplorer({
                 : 'border border-line bg-ivory text-ink hover:border-raspberry hover:text-raspberry'
             )}
           >
-            All Businesses
+            {t('businesses.allBusinesses')}
           </button>
           {CATEGORIES.map((cat) => {
             const active = initialFilters.category === cat;
@@ -183,7 +186,7 @@ export function BusinessExplorer({
                     : 'border border-line bg-ivory text-ink hover:border-raspberry hover:text-raspberry'
                 )}
               >
-                {BUSINESS_CATEGORY_LABELS[cat]}
+                {getBusinessCategoryLabel(locale, cat)}
               </button>
             );
           })}
@@ -193,9 +196,14 @@ export function BusinessExplorer({
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
         <p className="tabular-nums">
           {isPending
-            ? 'Updating directory…'
-            : `${businesses.length} business${businesses.length === 1 ? '' : 'es'} found`}
-          {source === 'demo' ? ' · Demonstration directory records' : ''}
+            ? t('businesses.updatingDirectory')
+            : t(
+                businesses.length === 1
+                  ? 'businesses.businessesFound'
+                  : 'businesses.businessesFoundPlural',
+                { count: businesses.length }
+              )}
+          {source === 'demo' ? t('businesses.demoRecords') : ''}
         </p>
         {hasActiveFilters && (
           <button
@@ -203,7 +211,7 @@ export function BusinessExplorer({
             onClick={resetAll}
             className="editorial-link text-xs font-semibold text-raspberry hover:text-raspberry-deep cursor-pointer"
           >
-            Reset filters
+            {t('common.resetFilters')}
           </button>
         )}
       </div>
@@ -227,13 +235,13 @@ export function BusinessExplorer({
             </span>
             <h2 className="mt-5 font-display text-2xl font-medium tracking-[-0.02em] text-ink sm:text-3xl">
               {hasActiveFilters
-                ? 'No matching businesses found'
-                : 'Be among the first Kigezi businesses listed'}
+                ? t('businesses.emptyFilterTitle')
+                : t('businesses.emptyDirectoryTitle')}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">
               {hasActiveFilters
-                ? 'Try clearing your search query, choosing another district, or browsing all enterprise categories.'
-                : 'The live directory supports local farms, suppliers, shops, hospitality, tour operators, and transport providers across Kigezi.'}
+                ? t('businesses.emptyFilterDesc')
+                : t('businesses.emptyDirectoryDesc')}
             </p>
           </div>
 
@@ -249,7 +257,7 @@ export function BusinessExplorer({
                     className="flex items-center gap-3 border border-line bg-ivory px-4 py-3.5 text-left text-sm font-medium text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-raspberry hover:text-raspberry cursor-pointer"
                   >
                     <Icon className="h-4 w-4 text-raspberry shrink-0" aria-hidden="true" />
-                    <span className="truncate">{BUSINESS_CATEGORY_LABELS[cat]}</span>
+                    <span className="truncate">{getBusinessCategoryLabel(locale, cat)}</span>
                   </button>
                 );
               })}
@@ -259,7 +267,7 @@ export function BusinessExplorer({
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             {hasActiveFilters ? (
               <Button type="button" variant="primary" size="md" onClick={resetAll}>
-                View all businesses
+                {t('businesses.viewAllBusinesses')}
               </Button>
             ) : (
               <>
@@ -267,14 +275,14 @@ export function BusinessExplorer({
                   href="/dashboard/business"
                   className={buttonClasses({ variant: 'primary', size: 'md' })}
                 >
-                  Register your business
+                  {t('businesses.registerYourBusiness')}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/marketplace"
                   className={buttonClasses({ variant: 'outline', size: 'md' })}
                 >
-                  Explore marketplace
+                  {t('businesses.exploreMarketplace')}
                 </Link>
               </>
             )}

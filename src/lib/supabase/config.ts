@@ -15,10 +15,12 @@ export function isGeminiConfigured(): boolean {
 }
 
 export function getPublicContactConfig() {
+  const customAddress = process.env.NEXT_PUBLIC_OFFICE_ADDRESS?.trim();
   return {
     phone: process.env.NEXT_PUBLIC_CONTACT_PHONE?.trim() || null,
     whatsapp: process.env.NEXT_PUBLIC_CONTACT_WHATSAPP?.trim() || null,
     email: process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || null,
-    address: process.env.NEXT_PUBLIC_OFFICE_ADDRESS?.trim() || 'Kabale District, Kigezi Region, Uganda',
+    address: customAddress || 'Kabale District, Kigezi Region, Uganda',
+    isCustomAddress: Boolean(customAddress),
   };
 }

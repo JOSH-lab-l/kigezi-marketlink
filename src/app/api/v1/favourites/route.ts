@@ -1,19 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from '@/lib/auth/session';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { apiTranslate, resolveApiLocale } from '@/i18n/api';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const locale = resolveApiLocale(request);
   const session = await getServerSession();
   if (!session.configured) {
     return NextResponse.json({ items: [], source: 'demo' });
   }
   if (!session.user) {
-    return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.authRequired') }, { status: 401 });
   }
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
-    return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.databaseUnavailable') }, { status: 503 });
   }
 
   const { data, error } = await supabase
@@ -27,43 +29,44 @@ export async function GET() {
     .order('created_at', { ascending: false });
 
   if (error) {
-    return NextResponse.json({ error: 'Could not load favourites.' }, { status: 500 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.favouritesLoadFailed') }, { status: 500 });
   }
 
   return NextResponse.json({ items: data ?? [], source: 'supabase' });
 }
 
 export async function POST(request: NextRequest) {
+  const locale = resolveApiLocale(request);
   const session = await getServerSession();
   if (!session.configured) {
     return NextResponse.json(
-      { error: 'Supabase is not configured. Configure Supabase to save favourites.' },
+      { error: apiTranslate(locale, 'apiErrors.supabaseNotConfigured') },
       { status: 503 }
     );
   }
   if (!session.user) {
-    return NextResponse.json({ error: 'Please sign in to save favourites.' }, { status: 401 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.signInForFavourites') }, { status: 401 });
   }
 
   let body: { product_id?: string; business_id?: string };
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: 'Invalid JSON.' }, { status: 400 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.invalidJson') }, { status: 400 });
   }
 
   const hasProduct = Boolean(body.product_id);
   const hasBusiness = Boolean(body.business_id);
   if (hasProduct === hasBusiness) {
     return NextResponse.json(
-      { error: 'Provide exactly one of product_id or business_id.' },
+      { error: apiTranslate(locale, 'apiErrors.favouriteIdXorRequired') },
       { status: 400 }
     );
   }
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
-    return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.databaseUnavailable') }, { status: 503 });
   }
 
   const { data, error } = await supabase
@@ -80,19 +83,20 @@ export async function POST(request: NextRequest) {
     if (error.code === '23505') {
       return NextResponse.json({ alreadySaved: true });
     }
-    return NextResponse.json({ error: 'Could not save favourite.' }, { status: 500 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.favouriteSaveFailed') }, { status: 500 });
   }
 
   return NextResponse.json({ favourite: data }, { status: 201 });
 }
 
 export async function DELETE(request: NextRequest) {
+  const locale = resolveApiLocale(request);
   const session = await getServerSession();
   if (!session.configured) {
-    return NextResponse.json({ error: 'Supabase is not configured.' }, { status: 503 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.supabaseNotConfigured') }, { status: 503 });
   }
   if (!session.user) {
-    return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.authRequired') }, { status: 401 });
   }
 
   const id = request.nextUrl.searchParams.get('id');
@@ -101,7 +105,7 @@ export async function DELETE(request: NextRequest) {
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
-    return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.databaseUnavailable') }, { status: 503 });
   }
 
   let query = supabase.from('favourites').delete().eq('user_id', session.user.id);
@@ -112,12 +116,12 @@ export async function DELETE(request: NextRequest) {
   } else if (businessId) {
     query = query.eq('business_id', businessId);
   } else {
-    return NextResponse.json({ error: 'Provide id, product_id, or business_id.' }, { status: 400 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.favouriteDeleteParamRequired') }, { status: 400 });
   }
 
   const { error } = await query;
   if (error) {
-    return NextResponse.json({ error: 'Failed to remove favourite.' }, { status: 500 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.favouriteDeleteFailed') }, { status: 500 });
   }
 
   return NextResponse.json({ removed: true });

@@ -8,69 +8,76 @@ import { SafeImage } from '@/components/ui/SafeImage';
 import { buttonClasses } from '@/components/ui/Button';
 import { Reveal, StaggerGrid, StaggerItem } from '@/components/ui/Reveal';
 import { CampaignApplicationForm } from '@/components/advertising/CampaignApplicationForm';
+import { getServerI18n } from '@/i18n/server';
+import { getAdPackageLocalized } from '@/i18n/translate';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Advertising Packages',
-  description:
-    'Promote your farm, shop, hotel, restaurant, or agro-input business across Kabale and greater Kigezi starting from UGX 10,000 per month.',
-};
-
-const COMPARISON_ROWS = [
-  {
-    feature: 'Monthly rate (UGX)',
-    basic: '10,000',
-    standard: '30,000',
-    premium: '50,000',
-    mono: true,
-  },
-  {
-    feature: 'Directory profile promotion',
-    basic: 'Included',
-    standard: 'Priority placement',
-    premium: 'Top regional placement',
-  },
-  {
-    feature: 'Marketplace visibility',
-    basic: 'Standard listing',
-    standard: 'Category spotlight',
-    premium: 'Featured showcase',
-  },
-  {
-    feature: 'Best suited for',
-    basic: 'Smallholder farms & local stalls',
-    standard: 'Shops, wholesalers & agro-dealers',
-    premium: 'Hotels, large suppliers & cooperatives',
-  },
-  {
-    feature: 'Admin review before going live',
-    basic: 'Required',
-    standard: 'Required',
-    premium: 'Required',
-  },
-];
-
-const PLACEMENT_STEPS = [
-  {
-    number: '01',
-    title: 'Submit application',
-    body: 'Choose a monthly package and submit your campaign details below using a signed-in account.',
-  },
-  {
-    number: '02',
-    title: 'Admin review & payment check',
-    body: 'Our team reviews every campaign manually. Online payment processing and automated activation are not yet enabled.',
-  },
-  {
-    number: '03',
-    title: 'Placement approval',
-    body: 'Campaigns are marked approved only after verification. Automated ad analytics dashboards are planned for a future release.',
-  },
-];
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getServerI18n();
+  return {
+    title: t('meta.advertisingTitle'),
+    description: t('meta.advertisingDescription'),
+  };
+}
 
 export default async function AdvertisingPage() {
-  const { items: packages, source } = await getAdvertisingPackages();
+  const [{ items: packages, source }, { locale, t }] = await Promise.all([
+    getAdvertisingPackages(),
+    getServerI18n(),
+  ]);
+
+  const comparisonRows = [
+    {
+      feature: t('advertising.row1Feature'),
+      basic: '10,000',
+      standard: '30,000',
+      premium: '50,000',
+      mono: true,
+    },
+    {
+      feature: t('advertising.row2Feature'),
+      basic: t('advertising.row2Basic'),
+      standard: t('advertising.row2Standard'),
+      premium: t('advertising.row2Premium'),
+    },
+    {
+      feature: t('advertising.row3Feature'),
+      basic: t('advertising.row3Basic'),
+      standard: t('advertising.row3Standard'),
+      premium: t('advertising.row3Premium'),
+    },
+    {
+      feature: t('advertising.row4Feature'),
+      basic: t('advertising.row4Basic'),
+      standard: t('advertising.row4Standard'),
+      premium: t('advertising.row4Premium'),
+    },
+    {
+      feature: t('advertising.row5Feature'),
+      basic: t('advertising.row5Val'),
+      standard: t('advertising.row5Val'),
+      premium: t('advertising.row5Val'),
+    },
+  ];
+
+  const placementSteps = [
+    {
+      number: '01',
+      title: t('advertising.step1Title'),
+      body: t('advertising.step1Body'),
+    },
+    {
+      number: '02',
+      title: t('advertising.step2Title'),
+      body: t('advertising.step2Body'),
+    },
+    {
+      number: '03',
+      title: t('advertising.step3Title'),
+      body: t('advertising.step3Body'),
+    },
+  ];
 
   return (
     <div>
@@ -82,27 +89,27 @@ export default async function AdvertisingPage() {
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
             <div>
               <p className="font-mono text-xs font-medium text-raspberry">
-                Kabale first / Advertising
+                {t('advertising.eyebrow')}
               </p>
               <h1 className="mt-4 font-display text-[clamp(2.35rem,4.4vw,4rem)] font-medium leading-[1.06] tracking-[-0.035em] text-ink">
-                Put your business where local customers look
+                {t('advertising.heroTitle')}
               </h1>
               <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
-                From a farm harvest to a hotel welcome, give people around Kabale a clearer way to discover what you offer. Monthly advertising packages start at UGX 10,000.
+                {t('advertising.heroDesc')}
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-5">
                 <a
                   href="#apply"
                   className={buttonClasses({ variant: 'primary', size: 'lg' })}
                 >
-                  Apply for a campaign
+                  {t('advertising.applyCampaign')}
                   <ArrowDown className="h-4 w-4" aria-hidden="true" />
                 </a>
                 <Link
                   href="/contact"
                   className="editorial-link text-sm font-semibold text-ink hover:text-raspberry"
                 >
-                  Ask our team
+                  {t('advertising.askTeam')}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
@@ -111,7 +118,7 @@ export default async function AdvertisingPage() {
             <div className="relative aspect-[4/3] min-h-[320px] w-full overflow-hidden bg-stone lg:min-h-[480px]">
               <SafeImage
                 src="/images/produce-honey-coffee.jpg"
-                alt="Kigezi honey, Arabica coffee, and local produce showcased for businesses"
+                alt={t('extraLabels.advertisingHeroAlt')}
                 priority
                 className="h-full w-full object-cover"
               />
@@ -142,19 +149,20 @@ export default async function AdvertisingPage() {
           <div>
             <Reveal className="max-w-2xl">
               <p className="font-mono text-xs font-medium text-raspberry">
-                01 / Who can be seen
+                {t('advertising.whoKicker')}
               </p>
               <h2 className="mt-2 font-display text-[clamp(1.9rem,3.2vw,3rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
-                Room for the businesses that make Kabale work
+                {t('advertising.whoTitle')}
               </h2>
               <p className="mt-2 text-sm text-muted">
-                Monthly rates in Ugandan Shillings (UGX). Every campaign is reviewed and confirmed manually by an administrator.
+                {t('advertising.whoSub')}
               </p>
             </Reveal>
 
             <StaggerGrid className="mt-10 grid gap-5 md:grid-cols-3">
               {packages.map((pkg) => {
                 const highlighted = pkg.code === 'standard';
+                const localized = getAdPackageLocalized(locale, pkg);
                 return (
                   <StaggerItem key={pkg.id} className="h-full">
                     <div
@@ -165,20 +173,20 @@ export default async function AdvertisingPage() {
                       }
                     >
                       <div className="flex items-baseline justify-between gap-2">
-                        <h3 className="font-display text-2xl font-semibold text-ink">{pkg.name}</h3>
+                        <h3 className="font-display text-2xl font-semibold text-ink">{localized.name}</h3>
                         {highlighted && (
                           <span className="text-xs font-semibold uppercase tracking-[0.08em] text-raspberry">
-                            Popular
+                            {t('home.popularBadge')}
                           </span>
                         )}
                       </div>
                       <p className="mt-4 font-mono text-3xl font-semibold text-raspberry tabular-nums leading-none">
                         {formatUGX(pkg.monthly_price)}
                       </p>
-                      <p className="mt-1.5 text-xs text-muted">per month · Ugandan Shillings</p>
-                      <p className="mt-4 text-sm leading-relaxed text-muted">{pkg.description}</p>
+                      <p className="mt-1.5 text-xs text-muted">{t('home.perMonthUgx')}</p>
+                      <p className="mt-4 text-sm leading-relaxed text-muted">{localized.description}</p>
                       <ul className="mt-6 space-y-2.5 border-t border-line pt-5 text-sm text-ink">
-                        {pkg.benefits.map((b) => (
+                        {localized.benefits.map((b) => (
                           <li key={b} className="flex items-start gap-2.5">
                             <Check className="mt-0.5 h-4 w-4 text-raspberry shrink-0" aria-hidden="true" />
                             <span>{b}</span>
@@ -194,7 +202,7 @@ export default async function AdvertisingPage() {
                             className: 'w-full',
                           })}
                         >
-                          Select {pkg.name}
+                          {t('advertising.selectPackage', { name: localized.name })}
                           <ArrowRight className="h-4 w-4" aria-hidden="true" />
                         </a>
                       </div>
@@ -208,20 +216,28 @@ export default async function AdvertisingPage() {
           <Reveal>
             <div className="space-y-5">
               <h2 className="font-display text-3xl font-medium tracking-[-0.03em] text-ink">
-                Compare packages side by side
+                {t('advertising.compareTitle')}
               </h2>
               <div className="overflow-x-auto border border-line bg-ivory">
                 <table className="w-full min-w-[600px] border-collapse text-left text-sm">
                   <thead>
                     <tr className="border-b border-line bg-stone">
-                      <th className="px-6 py-4 font-display font-semibold text-ink">Feature</th>
-                      <th className="px-6 py-4 font-display font-semibold text-ink">Basic</th>
-                      <th className="px-6 py-4 font-display font-semibold text-raspberry">Standard</th>
-                      <th className="px-6 py-4 font-display font-semibold text-ink">Premium</th>
+                      <th className="px-6 py-4 font-display font-semibold text-ink">
+                        {t('advertising.colFeature')}
+                      </th>
+                      <th className="px-6 py-4 font-display font-semibold text-ink">
+                        {t('advertising.colBasic')}
+                      </th>
+                      <th className="px-6 py-4 font-display font-semibold text-raspberry">
+                        {t('advertising.colStandard')}
+                      </th>
+                      <th className="px-6 py-4 font-display font-semibold text-ink">
+                        {t('advertising.colPremium')}
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
-                    {COMPARISON_ROWS.map((row) => (
+                    {comparisonRows.map((row) => (
                       <tr key={row.feature} className="hover:bg-cream/45 transition-colors">
                         <td className="px-6 py-4 font-medium text-ink">{row.feature}</td>
                         <td className={`px-6 py-4 text-muted ${row.mono ? 'font-mono tabular-nums text-ink font-medium' : ''}`}>
@@ -249,18 +265,18 @@ export default async function AdvertisingPage() {
           <div className="grid items-start gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
             <Reveal>
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-raspberry">
-                How placement works
+                {t('advertising.howKicker')}
               </p>
               <h2 className="mt-3 font-display text-[clamp(1.85rem,3vw,2.75rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
-                Details that help someone take the next step
+                {t('advertising.howTitle')}
               </h2>
               <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">
-                Every promotion request goes through honest manual verification before appearing on the platform.
+                {t('advertising.howDesc')}
               </p>
             </Reveal>
 
             <Reveal delay={0.08} className="border-t border-line">
-              {PLACEMENT_STEPS.map((step) => (
+              {placementSteps.map((step) => (
                 <article
                   key={step.number}
                   className="grid grid-cols-[44px_1fr] gap-4 border-b border-line py-6"
@@ -280,9 +296,7 @@ export default async function AdvertisingPage() {
           <Reveal id="apply" className="scroll-mt-24 space-y-4 border-t border-line pt-14">
             <div className="flex items-start gap-2.5 text-xs text-muted">
               <ShieldCheck className="mt-0.5 h-4 w-4 text-raspberry shrink-0" aria-hidden="true" />
-              <p>
-                Submitting this form creates a pending request for administrator review. It does not charge your account or mark any campaign as paid.
-              </p>
+              <p>{t('advertising.reviewNotice')}</p>
             </div>
             <CampaignApplicationForm packages={packages} />
           </Reveal>

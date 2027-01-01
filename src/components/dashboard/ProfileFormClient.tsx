@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { Profile } from '@/types/database';
+import { useLanguage } from '@/i18n/useLanguage';
 
 interface ProfileFormClientProps {
   profile: Profile | null;
@@ -9,11 +10,14 @@ interface ProfileFormClientProps {
 }
 
 export function ProfileFormClient({ profile, supabaseConfigured }: ProfileFormClientProps) {
+  const { locale: activeLocale, setLocale: setActiveLocale, t } = useLanguage();
   const [fullName, setFullName] = useState(profile?.full_name || '');
   const [phone, setPhone] = useState(profile?.phone || '');
   const [district, setDistrict] = useState(profile?.district || 'Kabale');
   const [town, setTown] = useState(profile?.town || '');
-  const [locale, setLocale] = useState<'en' | 'nyn'>(profile?.preferred_locale || 'en');
+  const [selectedLocale, setSelectedLocale] = useState<'en' | 'nyn'>(
+    profile?.preferred_locale || activeLocale || 'en'
+  );
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
@@ -30,17 +34,18 @@ export function ProfileFormClient({ profile, supabaseConfigured }: ProfileFormCl
           phone,
           district,
           town,
-          preferred_locale: locale,
+          preferred_locale: selectedLocale,
         }),
       });
       const json = await res.json();
       if (!res.ok) {
-        setFeedback({ type: 'err', text: json.error || 'Could not update profile.' });
+        setFeedback({ type: 'err', text: json.error || t('profile.failed') });
       } else {
-        setFeedback({ type: 'ok', text: 'Profile saved.' });
+        setActiveLocale(selectedLocale);
+        setFeedback({ type: 'ok', text: t('profile.saved') });
       }
     } catch {
-      setFeedback({ type: 'err', text: 'Network error. Please try again.' });
+      setFeedback({ type: 'err', text: t('common.networkError') });
     } finally {
       setBusy(false);
     }
@@ -48,16 +53,16 @@ export function ProfileFormClient({ profile, supabaseConfigured }: ProfileFormCl
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-line bg-white p-6">
-      <h1 className="font-display text-2xl font-bold text-ink">Profile &amp; Settings</h1>
+      <h1 className="font-display text-2xl font-bold text-ink">{t('profile.title')}</h1>
       {!supabaseConfigured && (
         <div className="rounded-lg border border-gold/50 bg-cream p-3 text-xs text-ink">
-          Connect Supabase environment variables to edit and save your account profile.
+          {t('profile.previewNote')}
         </div>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="space-y-1 text-xs font-medium text-muted">
-          Full name
+          {t('profile.fullName')}
           <input
             type="text"
             value={fullName}
@@ -67,12 +72,12 @@ export function ProfileFormClient({ profile, supabaseConfigured }: ProfileFormCl
           />
         </label>
         <label className="space-y-1 text-xs font-medium text-muted">
-          Phone number
+          {t('profile.phone')}
           <input
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="+256 7XX XXX XXX"
+            placeholder={t('productDetail.phonePlaceholder')}
             className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
           />
         </label>
@@ -80,7 +85,7 @@ export function ProfileFormClient({ profile, supabaseConfigured }: ProfileFormCl
 
       <div className="grid gap-4 sm:grid-cols-3">
         <label className="space-y-1 text-xs font-medium text-muted">
-          District
+          {t('profile.district')}
           <input
             type="text"
             value={district}
@@ -90,7 +95,7 @@ export function ProfileFormClient({ profile, supabaseConfigured }: ProfileFormCl
           />
         </label>
         <label className="space-y-1 text-xs font-medium text-muted">
-          Town / Trading centre
+          {t('profile.town')}
           <input
             type="text"
             value={town}
@@ -99,14 +104,14 @@ export function ProfileFormClient({ profile, supabaseConfigured }: ProfileFormCl
           />
         </label>
         <label className="space-y-1 text-xs font-medium text-muted">
-          Language
+          {t('profile.language')}
           <select
-            value={locale}
-            onChange={(e) => setLocale(e.target.value as 'en' | 'nyn')}
+            value={selectedLocale}
+            onChange={(e) => setSelectedLocale(e.target.value as 'en' | 'nyn')}
             className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
           >
-            <option value="en">English (Active)</option>
-            <option value="nyn">Runyankore-Rukiga (Planned)</option>
+            <option value="en">{t('language.english')}</option>
+            <option value="nyn">{t('language.runyankoreRukiga')}</option>
           </select>
         </label>
       </div>
@@ -114,9 +119,9 @@ export function ProfileFormClient({ profile, supabaseConfigured }: ProfileFormCl
       <button
         type="submit"
         disabled={busy}
-        className="h-10 rounded-lg bg-raspberry px-5 text-sm font-semibold text-white hover:bg-ink disabled:opacity-60"
+        className="h-10 rounded-lg bg-raspberry px-5 text-sm font-semibold text-white hover:bg-ink disabled:opacity-60 cursor-pointer"
       >
-        {busy ? 'Saving…' : 'Save changes'}
+        {busy ? t('profile.saving') : t('profile.saveChanges')}
       </button>
 
       {feedback && (

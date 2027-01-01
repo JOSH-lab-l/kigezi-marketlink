@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import type { BusinessCategory, LocationItem } from '@/types/database';
 import { BUSINESS_CATEGORY_LABELS } from '@/lib/utils/format';
+import { useLanguage } from '@/i18n/useLanguage';
+import { getBusinessCategoryLabel, getDistrictLabel } from '@/i18n/translate';
 
 interface BusinessFormClientProps {
   locations: LocationItem[];
@@ -12,6 +14,7 @@ interface BusinessFormClientProps {
 const CATEGORIES = Object.keys(BUSINESS_CATEGORY_LABELS) as BusinessCategory[];
 
 export function BusinessFormClient({ locations, supabaseConfigured }: BusinessFormClientProps) {
+  const { locale, t } = useLanguage();
   const [name, setName] = useState('');
   const [category, setCategory] = useState<BusinessCategory>('agricultural_supplier');
   const [locationId, setLocationId] = useState(locations[0]?.id || '');
@@ -46,17 +49,17 @@ export function BusinessFormClient({ locations, supabaseConfigured }: BusinessFo
       });
       const json = await res.json();
       if (!res.ok) {
-        setFeedback({ type: 'err', text: json.error || 'Could not register business.' });
+        setFeedback({ type: 'err', text: json.error || t('businessForm.failed') });
       } else {
         setFeedback({
           type: 'ok',
-          text: 'Business registered. Verification status is pending administrator review.',
+          text: t('businessForm.success'),
         });
         setName('');
         setDescription('');
       }
     } catch {
-      setFeedback({ type: 'err', text: 'Network error. Please try again.' });
+      setFeedback({ type: 'err', text: t('common.networkError') });
     } finally {
       setBusy(false);
     }
@@ -64,20 +67,20 @@ export function BusinessFormClient({ locations, supabaseConfigured }: BusinessFo
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-line bg-white p-6">
-      <h1 className="font-display text-2xl font-bold text-ink">Register a Local Business</h1>
+      <h1 className="font-display text-2xl font-bold text-ink">{t('businessForm.title')}</h1>
       <p className="text-sm text-muted">
-        List your shop, restaurant, hotel, guest house, transport service, or agro-input business in the Kigezi directory.
+        {t('businessForm.subtitle')}
       </p>
 
       {!supabaseConfigured && (
         <div className="rounded-lg border border-gold/50 bg-cream p-3 text-xs text-ink">
-          Connect Supabase environment variables to persist business profiles.
+          {t('businessForm.previewNote')}
         </div>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="space-y-1 text-xs font-medium text-muted">
-          Business name
+          {t('businessForm.businessName')}
           <input
             type="text"
             value={name}
@@ -87,14 +90,14 @@ export function BusinessFormClient({ locations, supabaseConfigured }: BusinessFo
           />
         </label>
         <label className="space-y-1 text-xs font-medium text-muted">
-          Category
+          {t('businessForm.category')}
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value as BusinessCategory)}
             className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
           >
             {CATEGORIES.map((c) => (
-              <option key={c} value={c}>{BUSINESS_CATEGORY_LABELS[c]}</option>
+              <option key={c} value={c}>{getBusinessCategoryLabel(locale, c)}</option>
             ))}
           </select>
         </label>
@@ -102,19 +105,19 @@ export function BusinessFormClient({ locations, supabaseConfigured }: BusinessFo
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="space-y-1 text-xs font-medium text-muted">
-          Town &amp; District
+          {t('businessForm.townDistrict')}
           <select
             value={locationId}
             onChange={(e) => setLocationId(e.target.value)}
             className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
           >
             {locations.map((loc) => (
-              <option key={loc.id} value={loc.id}>{loc.town}, {loc.district}</option>
+              <option key={loc.id} value={loc.id}>{loc.town}, {getDistrictLabel(locale, loc.district)}</option>
             ))}
           </select>
         </label>
         <label className="space-y-1 text-xs font-medium text-muted">
-          Street / Landmark
+          {t('businessForm.streetLandmark')}
           <input
             type="text"
             value={addressLine}
@@ -126,27 +129,27 @@ export function BusinessFormClient({ locations, supabaseConfigured }: BusinessFo
 
       <div className="grid gap-4 sm:grid-cols-3">
         <label className="space-y-1 text-xs font-medium text-muted">
-          Phone
+          {t('businessForm.phone')}
           <input
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="+256..."
+            placeholder={t('productDetail.phonePlaceholder')}
             className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
           />
         </label>
         <label className="space-y-1 text-xs font-medium text-muted">
-          WhatsApp
+          {t('businessForm.whatsapp')}
           <input
             type="tel"
             value={whatsapp}
             onChange={(e) => setWhatsapp(e.target.value)}
-            placeholder="+256..."
+            placeholder={t('productDetail.phonePlaceholder')}
             className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
           />
         </label>
         <label className="space-y-1 text-xs font-medium text-muted">
-          Email
+          {t('businessForm.email')}
           <input
             type="email"
             value={email}
@@ -157,18 +160,18 @@ export function BusinessFormClient({ locations, supabaseConfigured }: BusinessFo
       </div>
 
       <label className="block space-y-1 text-xs font-medium text-muted">
-        Operating hours
+        {t('businessForm.operatingHours')}
         <input
           type="text"
           value={operatingHours}
           onChange={(e) => setOperatingHours(e.target.value)}
-          placeholder="Mon–Sat, 8:00 AM – 6:00 PM"
+          placeholder={t('businessForm.hoursPlaceholder')}
           className="h-10 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
         />
       </label>
 
       <label className="block space-y-1 text-xs font-medium text-muted">
-        Description
+        {t('businessForm.description')}
         <textarea
           rows={3}
           value={description}
@@ -182,9 +185,9 @@ export function BusinessFormClient({ locations, supabaseConfigured }: BusinessFo
       <button
         type="submit"
         disabled={busy}
-        className="h-11 rounded-lg bg-raspberry px-6 text-sm font-semibold text-white hover:bg-ink disabled:opacity-60"
+        className="h-11 rounded-lg bg-raspberry px-6 text-sm font-semibold text-white hover:bg-ink disabled:opacity-60 cursor-pointer"
       >
-        {busy ? 'Submitting…' : 'Register business'}
+        {busy ? t('businessForm.submitting') : t('businessForm.submitButton')}
       </button>
 
       {feedback && (

@@ -20,9 +20,30 @@ export function formatNumber(value: number): string {
   }).format(safe);
 }
 
-export function formatDate(iso: string): string {
+const NYN_MONTHS_SHORT = [
+  'Jan',
+  'Feb',
+  'Mac',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Oga',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+] as const;
+
+export function formatDate(iso: string, locale: 'en' | 'nyn' = 'en'): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '—';
+  if (locale === 'nyn') {
+    const day = date.getUTCDate();
+    const month = NYN_MONTHS_SHORT[date.getUTCMonth()] ?? 'Jan';
+    const year = date.getUTCFullYear();
+    return `${day} ${month} ${year}`;
+  }
   return new Intl.DateTimeFormat('en-UG', {
     year: 'numeric',
     month: 'short',

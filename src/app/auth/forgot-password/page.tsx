@@ -1,20 +1,27 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
+import { useLanguage } from '@/i18n/useLanguage';
+import { localizeAuthError } from '@/i18n/translate';
 
 export default function ForgotPasswordPage() {
+  const { locale, t } = useLanguage();
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  useEffect(() => {
+    document.title = `${t('meta.forgotPasswordTitle')} | Kigezi MarketLink`;
+  }, [t]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setFeedback(null);
     const supabase = createSupabaseBrowserClient();
     if (!supabase) {
-      setFeedback({ type: 'err', text: 'Supabase Auth is not configured yet.' });
+      setFeedback({ type: 'err', text: t('auth.forgotNotConfigured') });
       return;
     }
 
@@ -25,11 +32,11 @@ export default function ForgotPasswordPage() {
         redirectTo: `${origin}/auth/callback?next=/dashboard/profile`,
       });
       if (error) {
-        setFeedback({ type: 'err', text: error.message });
+        setFeedback({ type: 'err', text: localizeAuthError(locale, error.message) });
       } else {
         setFeedback({
           type: 'ok',
-          text: 'If an account exists for that email, a password reset link has been sent.',
+          text: t('auth.forgotSuccess'),
         });
       }
     } finally {
@@ -40,14 +47,14 @@ export default function ForgotPasswordPage() {
   return (
     <div className="mx-auto flex max-w-md flex-col justify-center px-4 py-16">
       <div className="rounded-xl border border-line bg-white p-6 sm:p-8">
-        <h1 className="font-display text-2xl font-bold text-ink">Reset your password</h1>
+        <h1 className="font-display text-2xl font-bold text-ink">{t('auth.forgotTitle')}</h1>
         <p className="mt-1.5 text-sm text-muted">
-          Enter your email address to receive a password reset link via Supabase Auth.
+          {t('auth.forgotSubtitle')}
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <label className="block space-y-1 text-xs font-medium text-muted">
-            Email address
+            {t('auth.emailLabel')}
             <input
               type="email"
               value={email}
@@ -61,7 +68,7 @@ export default function ForgotPasswordPage() {
             disabled={busy}
             className="h-11 w-full rounded-lg bg-raspberry text-sm font-semibold text-white hover:bg-ink disabled:opacity-60"
           >
-            {busy ? 'Sending…' : 'Send reset link'}
+            {busy ? t('auth.sending') : t('auth.sendResetLink')}
           </button>
           {feedback && (
             <p className={feedback.type === 'ok' ? 'text-xs font-medium text-raspberry' : 'text-xs font-medium text-red-700'}>
@@ -72,7 +79,7 @@ export default function ForgotPasswordPage() {
 
         <p className="mt-5 text-center text-xs text-muted">
           <Link href="/auth/login" className="text-raspberry hover:underline underline-offset-4">
-            Back to sign in
+            {t('common.backToSignIn')}
           </Link>
         </p>
       </div>

@@ -6,12 +6,15 @@ import type { AdvertisingPackage } from '@/types/database';
 import { cn, formatUGX } from '@/lib/utils/format';
 import { Button } from '@/components/ui/Button';
 import { Input, Select } from '@/components/ui/Input';
+import { useLanguage } from '@/i18n/useLanguage';
+import { getAdPackageLocalized } from '@/i18n/translate';
 
 interface CampaignApplicationFormProps {
   packages: AdvertisingPackage[];
 }
 
 export function CampaignApplicationForm({ packages }: CampaignApplicationFormProps) {
+  const { locale, t } = useLanguage();
   const [campaignName, setCampaignName] = useState('');
   const [packageId, setPackageId] = useState(packages[1]?.id || packages[0]?.id || '');
   const [targetUrl, setTargetUrl] = useState('');
@@ -36,18 +39,18 @@ export function CampaignApplicationForm({ packages }: CampaignApplicationFormPro
       });
       const json = await res.json();
       if (!res.ok) {
-        setFeedback({ type: 'err', text: json.error || 'Could not submit application.' });
+        setFeedback({ type: 'err', text: json.error || t('advertising.submitError') });
       } else {
         setFeedback({
           type: 'ok',
-          text: 'Campaign submitted for admin review. Payment status remains unpaid / awaiting verification until confirmed.',
+          text: t('advertising.submitSuccess'),
         });
         setCampaignName('');
         setTargetUrl('');
         setPaymentReference('');
       }
     } catch {
-      setFeedback({ type: 'err', text: 'Network error. Please try again.' });
+      setFeedback({ type: 'err', text: t('common.networkError') });
     } finally {
       setBusy(false);
     }
@@ -60,17 +63,17 @@ export function CampaignApplicationForm({ packages }: CampaignApplicationFormPro
     >
       <div>
         <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-ink sm:text-3xl">
-          Apply for an advertising campaign
+          {t('advertising.formTitle')}
         </h2>
         <p className="mt-1.5 text-sm text-muted">
-          You must be signed in to submit a campaign application. Subscriptions are never marked paid automatically without verified confirmation.
+          {t('advertising.formSub')}
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <label htmlFor="ad-campaign-name" className="text-xs font-semibold text-ink">
-            Campaign name
+            {t('advertising.campaignName')}
           </label>
           <Input
             id="ad-campaign-name"
@@ -78,12 +81,12 @@ export function CampaignApplicationForm({ packages }: CampaignApplicationFormPro
             value={campaignName}
             onChange={(e) => setCampaignName(e.target.value)}
             required
-            placeholder="e.g., Seasonal Irish Potato Supply"
+            placeholder={t('advertising.campaignPlaceholder')}
           />
         </div>
         <div className="space-y-1.5">
           <label htmlFor="ad-package" className="text-xs font-semibold text-ink">
-            Package
+            {t('advertising.packageLabel')}
           </label>
           <Select
             id="ad-package"
@@ -91,11 +94,17 @@ export function CampaignApplicationForm({ packages }: CampaignApplicationFormPro
             onChange={(e) => setPackageId(e.target.value)}
             required
           >
-            {packages.map((pkg) => (
-              <option key={pkg.id} value={pkg.id}>
-                {pkg.name} — {formatUGX(pkg.monthly_price)}/month
-              </option>
-            ))}
+            {packages.map((pkg) => {
+              const localized = getAdPackageLocalized(locale, pkg);
+              return (
+                <option key={pkg.id} value={pkg.id}>
+                  {t('advertising.perMonthOption', {
+                    name: localized.name,
+                    price: formatUGX(pkg.monthly_price),
+                  })}
+                </option>
+              );
+            })}
           </Select>
         </div>
       </div>
@@ -103,32 +112,32 @@ export function CampaignApplicationForm({ packages }: CampaignApplicationFormPro
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <label htmlFor="ad-target-url" className="text-xs font-semibold text-ink">
-            Destination URL (optional)
+            {t('advertising.targetUrl')}
           </label>
           <Input
             id="ad-target-url"
             type="text"
             value={targetUrl}
             onChange={(e) => setTargetUrl(e.target.value)}
-            placeholder="/businesses/your-business"
+            placeholder={t('advertising.targetUrlPlaceholder')}
           />
         </div>
         <div className="space-y-1.5">
           <label htmlFor="ad-payment-ref" className="text-xs font-semibold text-ink">
-            Manual payment reference (optional)
+            {t('advertising.paymentRef')}
           </label>
           <Input
             id="ad-payment-ref"
             type="text"
             value={paymentReference}
             onChange={(e) => setPaymentReference(e.target.value)}
-            placeholder="Leave blank if unpaid"
+            placeholder={t('advertising.paymentRefPlaceholder')}
           />
         </div>
       </div>
 
       <Button type="submit" variant="primary" size="lg" loading={busy}>
-        Submit campaign application
+        {t('advertising.submitButton')}
       </Button>
 
       {feedback && (

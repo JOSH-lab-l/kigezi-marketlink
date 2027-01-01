@@ -1,12 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { BrandLogo } from '@/components/layout/BrandLogo';
+import { useLanguage } from '@/i18n/useLanguage';
+import { localizeAuthError } from '@/i18n/translate';
 
 export default function RegisterPage() {
+  const { locale, t } = useLanguage();
   const configured = isSupabaseConfigured();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -17,6 +20,10 @@ export default function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
+  useEffect(() => {
+    document.title = `${t('meta.registerTitle')} | Kigezi MarketLink`;
+  }, [t]);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -24,12 +31,12 @@ export default function RegisterPage() {
 
     const supabase = createSupabaseBrowserClient();
     if (!supabase) {
-      setError('Supabase Auth is not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to register accounts.');
+      setError(t('auth.registerSupabaseMissing'));
       return;
     }
 
     if (password.length < 8) {
-      setError('Password must be at least 8 characters long.');
+      setError(t('auth.passwordMinError'));
       return;
     }
 
@@ -49,13 +56,13 @@ export default function RegisterPage() {
         },
       });
       if (authError) {
-        setError(authError.message);
+        setError(localizeAuthError(locale, authError.message));
         return;
       }
-      setSuccess('Account created. Check your email to verify your address before signing in.');
+      setSuccess(t('auth.registerSuccess'));
       setPassword('');
     } catch {
-      setError('Unable to reach authentication service. Please try again.');
+      setError(t('auth.authServiceError'));
     } finally {
       setBusy(false);
     }
@@ -65,24 +72,26 @@ export default function RegisterPage() {
     <div className="mx-auto flex max-w-md flex-col justify-center px-4 py-14">
       <div className="rounded-xl border border-line bg-white p-6 sm:p-8">
         <div className="mb-5 flex justify-center">
-          <Link href="/" aria-label="Kigezi MarketLink Home">
-            <BrandLogo tone="dark" size="auth" priority />
+          <Link href="/" aria-label={t('common.brandName')}>
+            <BrandLogo tone="dark" size="auth" priority alt={t('extraLabels.brandLogoAlt')} />
           </Link>
         </div>
-        <h1 className="font-display text-2xl font-bold text-ink text-center">Create your account</h1>
+        <h1 className="font-display text-2xl font-bold text-ink text-center">
+          {t('auth.registerTitle')}
+        </h1>
         <p className="mt-1.5 text-center text-sm text-muted">
-          Join Kigezi MarketLink as a buyer, farmer/seller, business owner, or advertiser. Administrator accounts are provisioned securely outside public signup.
+          {t('auth.registerSubtitle')}
         </p>
 
         {!configured && (
           <div className="mt-4 rounded-lg border border-gold/50 bg-cream p-3 text-xs text-ink">
-            Supabase environment variables are not configured in this preview. Registration activates once connected.
+            {t('auth.registerNotConfigured')}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <label className="block space-y-1 text-xs font-medium text-muted">
-            Full name
+            {t('auth.fullNameLabel')}
             <input
               type="text"
               value={fullName}
@@ -92,7 +101,7 @@ export default function RegisterPage() {
             />
           </label>
           <label className="block space-y-1 text-xs font-medium text-muted">
-            Email address
+            {t('auth.emailLabel')}
             <input
               type="email"
               value={email}
@@ -102,31 +111,31 @@ export default function RegisterPage() {
             />
           </label>
           <label className="block space-y-1 text-xs font-medium text-muted">
-            Phone number (Uganda)
+            {t('auth.phoneUgLabel')}
             <input
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               required
-              placeholder="+256 7XX XXX XXX"
+              placeholder={t('productDetail.phonePlaceholder')}
               className="h-11 w-full rounded-lg border border-line px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
             />
           </label>
           <label className="block space-y-1 text-xs font-medium text-muted">
-            Primary account role
+            {t('auth.primaryRoleLabel')}
             <select
               value={intendedRole}
               onChange={(e) => setIntendedRole(e.target.value as typeof intendedRole)}
               className="h-11 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-raspberry focus:outline-none"
             >
-              <option value="customer">Customer / Buyer</option>
-              <option value="seller">Farmer / Produce Seller</option>
-              <option value="business_owner">Local Business Owner</option>
-              <option value="advertiser">Advertiser</option>
+              <option value="customer">{t('accountRoles.customer')}</option>
+              <option value="seller">{t('accountRoles.seller')}</option>
+              <option value="business_owner">{t('accountRoles.business_owner')}</option>
+              <option value="advertiser">{t('accountRoles.advertiser')}</option>
             </select>
           </label>
           <label className="block space-y-1 text-xs font-medium text-muted">
-            Password (8+ characters)
+            {t('auth.passwordHintLabel')}
             <input
               type="password"
               value={password}
@@ -145,14 +154,14 @@ export default function RegisterPage() {
             disabled={busy}
             className="h-11 w-full rounded-lg bg-raspberry text-sm font-semibold text-white transition-colors hover:bg-ink disabled:opacity-60"
           >
-            {busy ? 'Creating account…' : 'Register'}
+            {busy ? t('auth.creatingAccount') : t('auth.registerButton')}
           </button>
         </form>
 
         <p className="mt-5 text-center text-xs text-muted">
-          Already have an account?{' '}
+          {t('auth.alreadyHaveAccount')}{' '}
           <Link href="/auth/login" className="font-semibold text-raspberry hover:underline underline-offset-4">
-            Sign in
+            {t('nav.signIn')}
           </Link>
         </p>
       </div>

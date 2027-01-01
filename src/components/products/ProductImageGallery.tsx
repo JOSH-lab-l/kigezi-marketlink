@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
 import { SafeImage } from '@/components/ui/SafeImage';
 import { cn } from '@/lib/utils/format';
+import { useLanguage } from '@/i18n/useLanguage';
 
 export interface GalleryImage {
   id: string;
@@ -18,6 +19,7 @@ interface ProductImageGalleryProps {
 }
 
 export function ProductImageGallery({ images, productName }: ProductImageGalleryProps) {
+  const { t } = useLanguage();
   const prefersReduced = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -63,7 +65,7 @@ export function ProductImageGallery({ images, productName }: ProductImageGallery
           <button
             type="button"
             onClick={() => setLightboxOpen(true)}
-            aria-label="Open full-size image view"
+            aria-label={t('productDetail.openFullSizeImage')}
             className="absolute right-4 bottom-4 inline-flex h-10 w-10 items-center justify-center bg-ivory/95 text-ink transition-colors hover:bg-raspberry hover:text-white cursor-pointer"
           >
             <Expand className="h-4 w-4" aria-hidden="true" />
@@ -77,7 +79,7 @@ export function ProductImageGallery({ images, productName }: ProductImageGallery
               onClick={() =>
                 setActiveIndex((prev) => (prev - 1 + safeImages.length) % safeImages.length)
               }
-              aria-label="Previous product image"
+              aria-label={t('productDetail.prevImage')}
               className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center bg-ivory/90 text-ink transition-colors hover:bg-raspberry hover:text-white cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -85,7 +87,7 @@ export function ProductImageGallery({ images, productName }: ProductImageGallery
             <button
               type="button"
               onClick={() => setActiveIndex((prev) => (prev + 1) % safeImages.length)}
-              aria-label="Next product image"
+              aria-label={t('productDetail.nextImage')}
               className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center bg-ivory/90 text-ink transition-colors hover:bg-raspberry hover:text-white cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -101,7 +103,7 @@ export function ProductImageGallery({ images, productName }: ProductImageGallery
               key={img.id}
               type="button"
               onClick={() => setActiveIndex(index)}
-              aria-label={`View image ${index + 1} of ${safeImages.length}`}
+              aria-label={`${index + 1} / ${safeImages.length}`}
               aria-pressed={index === activeIndex}
               className={cn(
                 'aspect-[4/3] overflow-hidden border bg-stone transition-all cursor-pointer',
@@ -125,14 +127,14 @@ export function ProductImageGallery({ images, productName }: ProductImageGallery
             transition={{ duration: 0.2 }}
             role="dialog"
             aria-modal="true"
-            aria-label={`${productName} image preview`}
+            aria-label={productName}
             onClick={() => setLightboxOpen(false)}
             className="fixed inset-0 z-50 flex items-center justify-center bg-ink/92 p-4 backdrop-blur-xs"
           >
             <button
               type="button"
               onClick={() => setLightboxOpen(false)}
-              aria-label="Close image preview"
+              aria-label={t('productDetail.closePreview')}
               className="absolute right-5 top-5 inline-flex h-11 w-11 items-center justify-center border border-ivory/35 text-ivory transition-colors hover:bg-ivory hover:text-ink cursor-pointer"
             >
               <X className="h-5 w-5" aria-hidden="true" />

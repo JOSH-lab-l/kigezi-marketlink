@@ -3,19 +3,21 @@ import { getServerSession } from '@/lib/auth/session';
 import { isAdmin } from '@/lib/permissions/rbac';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { enquiryCreateSchema, enquiryReplySchema } from '@/lib/validation/schemas';
+import { apiTranslate, resolveApiLocale } from '@/i18n/api';
 
 export async function GET(request: NextRequest) {
+  const locale = resolveApiLocale(request);
   const session = await getServerSession();
   if (!session.configured) {
     return NextResponse.json({ items: [], source: 'demo' });
   }
   if (!session.user) {
-    return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.authRequired') }, { status: 401 });
   }
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
-    return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.databaseUnavailable') }, { status: 503 });
   }
 
   const scope = request.nextUrl.searchParams.get('scope') || 'customer';
@@ -42,46 +44,47 @@ export async function GET(request: NextRequest) {
   const { data, error } = await query;
   if (error) {
     console.error('[api/v1/enquiries GET]', error.message);
-    return NextResponse.json({ error: 'Failed to load enquiries.' }, { status: 500 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.enquiriesLoadFailed') }, { status: 500 });
   }
 
   return NextResponse.json({ items: data ?? [], source: 'supabase' });
 }
 
 export async function POST(request: NextRequest) {
+  const locale = resolveApiLocale(request);
   const session = await getServerSession();
   if (!session.configured) {
     return NextResponse.json(
-      { error: 'Supabase is not configured. Configure Supabase to submit live enquiries.' },
+      { error: apiTranslate(locale, 'apiErrors.supabaseNotConfigured') },
       { status: 503 }
     );
   }
   if (!session.user) {
-    return NextResponse.json({ error: 'Please sign in to send an enquiry.' }, { status: 401 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.signInForEnquiry') }, { status: 401 });
   }
 
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.invalidJson') }, { status: 400 });
   }
 
   const parsed = enquiryCreateSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: 'Validation failed.', details: parsed.error.flatten().fieldErrors },
+      { error: apiTranslate(locale, 'apiErrors.validationFailed'), details: parsed.error.flatten().fieldErrors },
       { status: 400 }
     );
   }
 
   if (parsed.data.seller_id === session.user.id) {
-    return NextResponse.json({ error: 'You cannot send an enquiry to yourself.' }, { status: 400 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.selfEnquiryForbidden') }, { status: 400 });
   }
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
-    return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.databaseUnavailable') }, { status: 503 });
   }
 
   const { data, error } = await supabase
@@ -99,44 +102,45 @@ export async function POST(request: NextRequest) {
 
   if (error) {
     console.error('[api/v1/enquiries POST]', error.message);
-    return NextResponse.json({ error: 'Could not submit enquiry.' }, { status: 500 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.enquirySubmitFailed') }, { status: 500 });
   }
 
   return NextResponse.json({ enquiry: data }, { status: 201 });
 }
 
 export async function PATCH(request: NextRequest) {
+  const locale = resolveApiLocale(request);
   const session = await getServerSession();
   if (!session.configured) {
-    return NextResponse.json({ error: 'Supabase is not configured.' }, { status: 503 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.supabaseNotConfigured') }, { status: 503 });
   }
   if (!session.user) {
-    return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.authRequired') }, { status: 401 });
   }
 
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.invalidJson') }, { status: 400 });
   }
 
   const id = typeof (body as { id?: unknown })?.id === 'string' ? (body as { id: string }).id : '';
   if (!id) {
-    return NextResponse.json({ error: 'Enquiry ID is required.' }, { status: 400 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.enquiryIdRequired') }, { status: 400 });
   }
 
   const parsed = enquiryReplySchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: 'Validation failed.', details: parsed.error.flatten().fieldErrors },
+      { error: apiTranslate(locale, 'apiErrors.validationFailed'), details: parsed.error.flatten().fieldErrors },
       { status: 400 }
     );
   }
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
-    return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.databaseUnavailable') }, { status: 503 });
   }
 
   const { data: existing } = await supabase
@@ -146,10 +150,10 @@ export async function PATCH(request: NextRequest) {
     .maybeSingle();
 
   if (!existing) {
-    return NextResponse.json({ error: 'Enquiry not found.' }, { status: 404 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.enquiryNotFound') }, { status: 404 });
   }
   if (existing.seller_id !== session.user.id && !isAdmin(session.roles)) {
-    return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.forbidden') }, { status: 403 });
   }
 
   const { data, error } = await supabase
@@ -163,7 +167,7 @@ export async function PATCH(request: NextRequest) {
     .single();
 
   if (error) {
-    return NextResponse.json({ error: 'Failed to update enquiry.' }, { status: 500 });
+    return NextResponse.json({ error: apiTranslate(locale, 'apiErrors.enquiryUpdateFailed') }, { status: 500 });
   }
 
   return NextResponse.json({ enquiry: data });

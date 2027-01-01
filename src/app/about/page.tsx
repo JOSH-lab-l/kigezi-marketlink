@@ -9,28 +9,32 @@ import {
 import { SafeImage } from '@/components/ui/SafeImage';
 import { buttonClasses } from '@/components/ui/Button';
 import { Reveal } from '@/components/ui/Reveal';
+import { getServerI18n } from '@/i18n/server';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'About Kigezi MarketLink',
-  description:
-    'Learn how Kigezi MarketLink connects farmers, suppliers, businesses, and customers across Kabale District and the greater Kigezi region.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getServerI18n();
+  return {
+    title: t('meta.aboutTitle'),
+    description: t('meta.aboutDescription'),
+  };
+}
 
-const DISTRICTS = [
-  'Kabale District',
-  'Rubanda District',
-  'Rukiga District',
-  'Kisoro District',
-  'Kanungu District',
-  'Rukungiri District',
-];
-
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { t } = await getServerI18n();
   const supaReady = isSupabaseConfigured();
   const supaAdminReady = isSupabaseAdminConfigured();
   const geminiReady = isGeminiConfigured();
+
+  const districts = [
+    t('districts.Kabale'),
+    t('districts.Rubanda'),
+    t('districts.Rukiga'),
+    t('districts.Kisoro'),
+    t('districts.Kanungu'),
+    t('districts.Rukungiri'),
+  ];
 
   return (
     <div>
@@ -39,7 +43,7 @@ export default function AboutPage() {
         <div className="absolute inset-0">
           <SafeImage
             src="/images/hero-kigezi-highlands.jpg"
-            alt="Terraced agricultural hillsides of Kabale in the Kigezi highlands of Uganda"
+            alt={t('extraLabels.aboutHeroAlt')}
             priority
             className="h-full w-full object-cover object-center"
           />
@@ -51,27 +55,27 @@ export default function AboutPage() {
         <div className="relative z-10 mx-auto max-w-[1440px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
           <div className="max-w-3xl">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">
-              About · Kabale District, Uganda
+              {t('about.eyebrow')}
             </p>
             <h1 className="mt-3 font-display text-[clamp(2.4rem,4.5vw,4.25rem)] font-medium leading-[1.06] tracking-[-0.035em] text-ivory">
-              Every listing begins with real work in Kigezi
+              {t('about.heroTitle')}
             </h1>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ivory/85 sm:text-base">
-              Kigezi MarketLink is a digital agricultural and business marketplace connecting Kigezi businesses to customers through AI, starting in Kabale District and growing across the greater Kigezi region.
+              {t('about.heroDesc')}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 href="/marketplace"
                 className={buttonClasses({ variant: 'gold', size: 'md' })}
               >
-                Explore marketplace
+                {t('about.ctaMarketplace')}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/contact"
                 className={buttonClasses({ variant: 'inverse', size: 'md' })}
               >
-                Contact our team
+                {t('about.ctaContact')}
               </Link>
             </div>
           </div>
@@ -82,16 +86,16 @@ export default function AboutPage() {
         <section className="grid items-center gap-12 lg:grid-cols-12">
           <Reveal className="lg:col-span-6 space-y-5">
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-raspberry">
-              Why We Exist
+              {t('about.whyKicker')}
             </p>
             <h2 className="font-display text-[clamp(1.9rem,3.2vw,3rem)] font-medium leading-[1.1] tracking-[-0.03em] text-ink">
-              Making local trade clearer and easier to reach
+              {t('about.whyTitle')}
             </h2>
             <p className="text-sm leading-relaxed text-muted sm:text-[15px]">
-              Across the Kigezi highlands, productive farmers harvest Irish potatoes, climbing beans, tomatoes, cabbages, avocados, matooke, raw honey, and Arabica coffee. Yet finding dependable buyers outside immediate market days often remains fragmented and word-of-mouth.
+              {t('about.whyBody1')}
             </p>
             <p className="text-sm leading-relaxed text-muted sm:text-[15px]">
-              At the same time, restaurants, hotels, schools, wholesalers, and households spend unnecessary time searching for verified local suppliers and checking current Ugandan Shilling (UGX) prices. Kigezi MarketLink brings those conversations into one organized, moderated digital marketplace.
+              {t('about.whyBody2')}
             </p>
           </Reveal>
           <Reveal delay={0.08} className="lg:col-span-6">
@@ -99,13 +103,13 @@ export default function AboutPage() {
               <div className="col-span-7 aspect-[4/3] overflow-hidden bg-stone">
                 <SafeImage
                   src="/images/produce-mixed-harvest.jpg"
-                  alt="Fresh produce harvest from Kabale and Kigezi"
+                  alt={t('extraLabels.aboutHarvestAlt')}
                 />
               </div>
               <div className="col-span-5 aspect-[4/3] sm:aspect-auto sm:h-full overflow-hidden bg-stone">
                 <SafeImage
                   src="/images/business-local-market.jpg"
-                  alt="Local agricultural supplier depot in Kabale"
+                  alt={t('extraLabels.aboutDepotAlt')}
                 />
               </div>
             </div>
@@ -115,36 +119,36 @@ export default function AboutPage() {
         <section className="border-t border-line pt-16">
           <Reveal className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-raspberry">
-              Our Platform
+              {t('about.platformKicker')}
             </p>
             <h2 className="mt-2 font-display text-[clamp(1.9rem,3.2vw,3rem)] font-medium leading-[1.1] tracking-[-0.03em] text-ink">
-              Connecting every part of the local economy
+              {t('about.platformTitle')}
             </h2>
           </Reveal>
 
           <div className="mt-10 grid border-t border-line md:grid-cols-3">
             <Reveal className="py-8 md:pr-8 md:border-r md:border-line">
               <h3 className="font-display text-2xl font-medium text-raspberry">
-                Farmers &amp; Suppliers
+                {t('about.card1Title')}
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-muted">
-                Publish harvests with transparent UGX pricing, unit sizes, stock quantities, and Kigezi locations. Review incoming purchase requests and enquiries in one seller workspace.
+                {t('about.card1Desc')}
               </p>
             </Reveal>
             <Reveal delay={0.06} className="border-t border-line py-8 md:border-t-0 md:px-8 md:border-r md:border-line">
               <h3 className="font-display text-2xl font-medium text-raspberry">
-                Buyers &amp; Hospitality
+                {t('about.card2Title')}
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-muted">
-                Browse categories from Irish potatoes to raw honey, compare suppliers across districts, save favourites, and ask Kigezi AI grounded questions using live marketplace records.
+                {t('about.card2Desc')}
               </p>
             </Reveal>
             <Reveal delay={0.12} className="border-t border-line py-8 md:border-t-0 md:pl-8">
               <h3 className="font-display text-2xl font-medium text-raspberry">
-                Local Enterprises
+                {t('about.card3Title')}
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-muted">
-                Shops, restaurants, hotels, guest houses, tour operators, transport teams, and agro-input dealers can maintain public profiles and apply for affordable monthly advertising.
+                {t('about.card3Desc')}
               </p>
             </Reveal>
           </div>
@@ -153,40 +157,40 @@ export default function AboutPage() {
         <section className="grid gap-10 bg-cream p-8 sm:p-12 lg:grid-cols-12 lg:items-center">
           <Reveal className="lg:col-span-7 space-y-4">
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-raspberry">
-              Regional Vision
+              {t('about.visionKicker')}
             </p>
             <h2 className="font-display text-3xl font-medium tracking-[-0.03em] text-ink sm:text-4xl">
-              Rooted in Kigezi, ready to grow across Uganda
+              {t('about.visionTitle')}
             </h2>
             <p className="text-sm leading-relaxed text-muted sm:text-[15px]">
-              We are starting with deep local relevance in Kabale District and neighboring Kigezi districts before expanding further. Our architecture uses Ugandan Shillings (UGX) natively and is prepared for future Runyankore-Rukiga language support alongside English.
+              {t('about.visionBody')}
             </p>
             <ul className="grid gap-2.5 pt-2 text-sm text-ink sm:grid-cols-2">
               <li className="flex items-center gap-2">
                 <Check className="h-4 w-4 text-raspberry shrink-0" aria-hidden="true" />
-                <span>Human moderation before listings go public</span>
+                <span>{t('about.check1')}</span>
               </li>
               <li className="flex items-center gap-2">
                 <Check className="h-4 w-4 text-raspberry shrink-0" aria-hidden="true" />
-                <span>Grounded AI that never invents prices or sellers</span>
+                <span>{t('about.check2')}</span>
               </li>
               <li className="flex items-center gap-2">
                 <Check className="h-4 w-4 text-raspberry shrink-0" aria-hidden="true" />
-                <span>Runyankore-Rukiga language architecture ready</span>
+                <span>{t('about.check3')}</span>
               </li>
               <li className="flex items-center gap-2">
                 <Check className="h-4 w-4 text-raspberry shrink-0" aria-hidden="true" />
-                <span>Atomic stock checks on purchase requests</span>
+                <span>{t('about.check4')}</span>
               </li>
             </ul>
           </Reveal>
           <Reveal delay={0.08} className="lg:col-span-5">
             <div className="border border-line bg-ivory p-7">
               <p className="font-display text-base font-semibold text-ink">
-                Initial coverage area
+                {t('about.coverageTitle')}
               </p>
               <ul className="mt-4 divide-y divide-line text-sm">
-                {DISTRICTS.map((district) => (
+                {districts.map((district) => (
                   <li key={district} className="flex items-center gap-2.5 py-2.5 text-ink">
                     <MapPin className="h-3.5 w-3.5 text-raspberry shrink-0" aria-hidden="true" />
                     <span>{district}</span>
@@ -202,35 +206,35 @@ export default function AboutPage() {
           className="scroll-mt-24 space-y-4 border border-line bg-stone/60 p-7 sm:p-9"
         >
           <h2 className="font-display text-xl font-semibold text-ink">
-            Environment Configuration Status
+            {t('about.setupTitle')}
           </h2>
           <p className="max-w-2xl text-sm text-muted">
-            Honest connection summary for this deployment. External integrations remain inactive until their required environment variables are supplied.
+            {t('about.setupDesc')}
           </p>
           <dl className="divide-y divide-line text-sm">
             <div className="flex items-center justify-between gap-4 py-3">
-              <dt className="text-ink">Supabase PostgreSQL &amp; Auth</dt>
+              <dt className="text-ink">{t('about.supaLabel')}</dt>
               <dd className={supaReady ? 'font-semibold text-raspberry' : 'text-muted'}>
-                {supaReady ? 'Configured' : 'Awaiting NEXT_PUBLIC_SUPABASE_URL & ANON_KEY'}
+                {supaReady ? t('about.configured') : t('about.awaitingSupa')}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-4 py-3">
-              <dt className="text-ink">Supabase Admin Key</dt>
+              <dt className="text-ink">{t('about.supaAdminLabel')}</dt>
               <dd className={supaAdminReady ? 'font-semibold text-raspberry' : 'text-muted'}>
-                {supaAdminReady ? 'Configured' : 'Awaiting SUPABASE_SERVICE_ROLE_KEY'}
+                {supaAdminReady ? t('about.configured') : t('about.awaitingAdmin')}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-4 py-3">
-              <dt className="text-ink">Google Gemini (Kigezi AI)</dt>
+              <dt className="text-ink">{t('about.geminiLabel')}</dt>
               <dd className={geminiReady ? 'font-semibold text-raspberry' : 'text-muted'}>
-                {geminiReady ? 'Configured' : 'Awaiting GEMINI_API_KEY'}
+                {geminiReady ? t('about.configured') : t('about.awaitingGemini')}
               </dd>
             </div>
           </dl>
           <p className="text-xs text-muted">
-            Migration, RLS, storage, and deployment documentation lives in{' '}
+            {t('about.docsNotePrefix')}{' '}
             <code className="bg-ivory px-1.5 py-0.5 font-mono text-raspberry">README.md</code>{' '}
-            and{' '}
+            {t('about.docsNoteAnd')}{' '}
             <code className="bg-ivory px-1.5 py-0.5 font-mono text-raspberry">
               supabase/migrations/
             </code>
@@ -241,23 +245,23 @@ export default function AboutPage() {
         <Reveal>
           <div className="bg-ink bg-editorial-mesh px-8 py-14 text-center text-ivory sm:px-14">
             <h2 className="mx-auto max-w-xl font-display text-3xl font-medium tracking-[-0.03em] sm:text-4xl">
-              Join Kigezi&apos;s growing digital marketplace
+              {t('about.ctaBannerTitle')}
             </h2>
             <p className="mx-auto mt-3 max-w-lg text-sm text-ivory/85">
-              Create an account to list produce, register your local enterprise, or get in touch with our Kabale team.
+              {t('about.ctaBannerDesc')}
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/auth/register"
                 className={buttonClasses({ variant: 'gold', size: 'lg' })}
               >
-                Create account
+                {t('about.ctaCreateAccount')}
               </Link>
               <Link
                 href="/contact"
                 className={buttonClasses({ variant: 'inverse', size: 'lg' })}
               >
-                Contact our team
+                {t('about.ctaContact')}
               </Link>
             </div>
           </div>

@@ -5,8 +5,10 @@ import { AlertCircle, CheckCircle2, Send } from 'lucide-react';
 import { cn } from '@/lib/utils/format';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { useLanguage } from '@/i18n/useLanguage';
 
 export function ContactForm() {
+  const { t } = useLanguage();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -22,7 +24,7 @@ export function ContactForm() {
     if (message.trim().length < 10) {
       setFeedback({
         type: 'err',
-        text: 'Please write at least 10 characters so our team can assist you properly.',
+        text: t('contact.minCharsError'),
       });
       return;
     }
@@ -36,9 +38,9 @@ export function ContactForm() {
       });
       const json = await res.json();
       if (!res.ok) {
-        setFeedback({ type: 'err', text: json.error || 'Could not send message.' });
+        setFeedback({ type: 'err', text: json.error || t('contact.sendError') });
       } else {
-        setFeedback({ type: 'ok', text: json.message || 'Message received. Thank you for reaching out.' });
+        setFeedback({ type: 'ok', text: json.message || t('contact.sendSuccess') });
         setName('');
         setEmail('');
         setPhone('');
@@ -46,7 +48,7 @@ export function ContactForm() {
         setMessage('');
       }
     } catch {
-      setFeedback({ type: 'err', text: 'Network error. Please try again.' });
+      setFeedback({ type: 'err', text: t('common.networkError') });
     } finally {
       setBusy(false);
     }
@@ -59,17 +61,17 @@ export function ContactForm() {
     >
       <div>
         <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-ink sm:text-3xl">
-          Send a message
+          {t('contact.formTitle')}
         </h2>
         <p className="mt-1.5 text-sm text-muted">
-          Messages are stored securely and reviewed by the Kigezi MarketLink team.
+          {t('contact.formSub')}
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <label htmlFor="contact-name" className="text-xs font-semibold text-ink">
-            Full name
+            {t('contact.fullName')}
           </label>
           <Input
             id="contact-name"
@@ -77,13 +79,13 @@ export function ContactForm() {
             autoComplete="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Your full name"
+            placeholder={t('contact.fullNamePlaceholder')}
             required
           />
         </div>
         <div className="space-y-1.5">
           <label htmlFor="contact-email" className="text-xs font-semibold text-ink">
-            Email address
+            {t('contact.emailAddress')}
           </label>
           <Input
             id="contact-email"
@@ -91,7 +93,7 @@ export function ContactForm() {
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
+            placeholder={t('contact.emailPlaceholder')}
             required
           />
         </div>
@@ -100,7 +102,7 @@ export function ContactForm() {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <label htmlFor="contact-phone" className="text-xs font-semibold text-ink">
-            Phone (optional)
+            {t('contact.phoneOptional')}
           </label>
           <Input
             id="contact-phone"
@@ -108,19 +110,19 @@ export function ContactForm() {
             autoComplete="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="+256 7XX XXX XXX"
+            placeholder={t('productDetail.phonePlaceholder')}
           />
         </div>
         <div className="space-y-1.5">
           <label htmlFor="contact-subject" className="text-xs font-semibold text-ink">
-            Subject
+            {t('contact.subject')}
           </label>
           <Input
             id="contact-subject"
             type="text"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
-            placeholder="How can we help?"
+            placeholder={t('contact.subjectPlaceholder')}
             required
           />
         </div>
@@ -128,7 +130,7 @@ export function ContactForm() {
 
       <div className="space-y-1.5">
         <label htmlFor="contact-message" className="text-xs font-semibold text-ink">
-          Message
+          {t('contact.message')}
         </label>
         <textarea
           id="contact-message"
@@ -137,14 +139,14 @@ export function ContactForm() {
           onChange={(e) => setMessage(e.target.value)}
           required
           minLength={10}
-          placeholder="Share details about your produce, business profile, or enquiry..."
+          placeholder={t('contact.messagePlaceholder')}
           className="w-full rounded-none border border-line-strong bg-ivory p-3.5 text-sm text-ink placeholder:text-muted/80 transition-colors focus:border-raspberry focus:bg-white focus:outline-none focus:ring-2 focus:ring-raspberry/15"
         />
       </div>
 
       <Button type="submit" variant="primary" size="lg" loading={busy}>
         <Send className="h-4 w-4" aria-hidden="true" />
-        Submit enquiry
+        {t('contact.submitButton')}
       </Button>
 
       {feedback && (

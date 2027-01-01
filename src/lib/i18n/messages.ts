@@ -1,33 +1,31 @@
-export type SupportedLocale = 'en' | 'nyn';
+import type { SupportedLocale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/translate';
+
+export type { SupportedLocale };
 
 /**
- * Locale dictionary foundation.
- * Primary active language: English ('en').
- * Prepared structure for future Runyankore-Rukiga ('nyn') translation pass.
+ * Legacy compatibility layer backed by centralized src/i18n/translations/*.json.
  */
 export const MESSAGES = {
   en: {
-    brandName: 'Kigezi MarketLink',
-    tagline: 'Connecting Kigezi Businesses to Customers Through AI.',
-    heroHeadline: 'Your Trusted Digital Marketplace in Kigezi.',
-    heroDescription:
-      'Discover fresh agricultural produce, connect with trusted local suppliers and explore businesses across Kabale and the greater Kigezi region.',
-    ctaFindProducts: 'Find Products',
-    ctaSellProducts: 'Sell Your Products',
-    searchPlaceholder: 'Search Irish potatoes, beans, honey, tomatoes...',
-    demoNotice:
-      'Demonstration preview catalog. Connect Supabase to load live verified listings and enable accounts.',
+    brandName: getDictionary('en').common.brandName,
+    tagline: getDictionary('en').common.brandTagline,
+    heroHeadline: getDictionary('en').hero.headline,
+    heroDescription: getDictionary('en').hero.description,
+    ctaFindProducts: getDictionary('en').hero.ctaMarketplace,
+    ctaSellProducts: getDictionary('en').nav.sellWithUs,
+    searchPlaceholder: getDictionary('en').hero.searchPlaceholder,
+    demoNotice: getDictionary('en').demoBanner.defaultContext,
   },
   nyn: {
-    brandName: 'Kigezi MarketLink',
-    tagline: 'Connecting Kigezi Businesses to Customers Through AI.',
-    heroHeadline: 'Akatare Kawe K\'omuri Kigezi.',
-    heroDescription:
-      'Placeholder for future Runyankore-Rukiga translation. Currently defaulting to English.',
-    ctaFindProducts: 'Find Products',
-    ctaSellProducts: 'Sell Your Products',
-    searchPlaceholder: 'Search produce...',
-    demoNotice: 'Demonstration preview catalog.',
+    brandName: getDictionary('nyn').common.brandName,
+    tagline: getDictionary('nyn').common.brandTagline,
+    heroHeadline: getDictionary('nyn').hero.headline,
+    heroDescription: getDictionary('nyn').hero.description,
+    ctaFindProducts: getDictionary('nyn').hero.ctaMarketplace,
+    ctaSellProducts: getDictionary('nyn').nav.sellWithUs,
+    searchPlaceholder: getDictionary('nyn').hero.searchPlaceholder,
+    demoNotice: getDictionary('nyn').demoBanner.defaultContext,
   },
 } as const;
 

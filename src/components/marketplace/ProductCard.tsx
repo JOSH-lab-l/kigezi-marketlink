@@ -6,6 +6,8 @@ import { motion } from 'framer-motion';
 import type { Product } from '@/types/database';
 import { resolveImageUrl } from '@/lib/services/storage';
 import { formatNumber, formatUGX } from '@/lib/utils/format';
+import { useLanguage } from '@/i18n/useLanguage';
+import { getProductCategoryDisplayName } from '@/i18n/translate';
 import { SafeImage } from '@/components/ui/SafeImage';
 
 interface ProductCardProps {
@@ -14,12 +16,17 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product, disableHoverLift = false }: ProductCardProps) {
+  const { locale, t } = useLanguage();
   const imagePath = product.images?.[0]?.storage_path ?? null;
   const imageUrl = resolveImageUrl(imagePath, 'product-images');
   const alt = product.images?.[0]?.alt_text || product.name;
   const locationText = product.location
     ? `${product.location.town}, ${product.location.district}`
-    : 'Kigezi';
+    : t('common.kigeziRegion');
+
+  const categoryLabel = product.category?.name
+    ? getProductCategoryDisplayName(locale, product.category.name, product.category.slug)
+    : t('productDetail.produceFallback');
 
   return (
     <motion.article
@@ -34,7 +41,7 @@ export function ProductCard({ product, disableHoverLift = false }: ProductCardPr
       <Link
         href={`/products/${product.slug}`}
         className="block aspect-[4/3] w-full overflow-hidden bg-cream"
-        aria-label={`View ${product.name}`}
+        aria-label={`${t('common.view')} ${product.name}`}
       >
         <SafeImage
           src={imageUrl}
@@ -45,13 +52,13 @@ export function ProductCard({ product, disableHoverLift = false }: ProductCardPr
 
       <div className="flex flex-1 flex-col p-6">
         <div className="flex items-center gap-1.5 text-xs text-muted">
-          <span className="font-medium text-raspberry">{product.category?.name ?? 'Produce'}</span>
+          <span className="font-medium text-raspberry truncate">{categoryLabel}</span>
           <span aria-hidden="true">·</span>
           <span className="truncate">{locationText}</span>
           {product.is_demo && (
             <>
               <span aria-hidden="true">·</span>
-              <span className="font-semibold text-ink">Demo</span>
+              <span className="font-semibold text-ink shrink-0">{t('common.demo')}</span>
             </>
           )}
         </div>
@@ -69,18 +76,18 @@ export function ProductCard({ product, disableHoverLift = false }: ProductCardPr
               {formatUGX(product.price)}
             </p>
             <p className="mt-1.5 text-xs text-muted tabular-nums">
-              per {product.unit} ·{' '}
+              {t('common.perUnit', { unit: product.unit })} ·{' '}
               {product.status === 'available'
-                ? `${formatNumber(product.available_quantity)} available`
-                : 'Out of stock'}
+                ? t('common.availableUnits', { count: formatNumber(product.available_quantity) })
+                : t('common.outOfStock')}
             </p>
           </div>
           <Link
             href={`/products/${product.slug}`}
-            aria-label={`Open ${product.name} details`}
+            aria-label={`${t('common.view')} ${product.name}`}
             className="editorial-link text-xs font-semibold text-ink hover:text-raspberry shrink-0"
           >
-            View
+            {t('common.view')}
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>

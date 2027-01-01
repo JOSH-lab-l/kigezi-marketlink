@@ -6,36 +6,40 @@ import { buildWhatsAppLink } from '@/lib/utils/format';
 import { buttonClasses } from '@/components/ui/Button';
 import { Reveal } from '@/components/ui/Reveal';
 import { ContactForm } from '@/components/forms/ContactForm';
+import { getServerI18n } from '@/i18n/server';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Contact Support',
-  description:
-    'Contact Kigezi MarketLink in Kabale District, Uganda for seller onboarding, advertising, or platform support.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getServerI18n();
+  return {
+    title: t('meta.contactTitle'),
+    description: t('meta.contactDescription'),
+  };
+}
 
-const SUPPORT_TOPICS = [
-  {
-    title: 'Seller onboarding',
-    desc: 'Help publishing your first produce listings in UGX.',
-  },
-  {
-    title: 'Business verification',
-    desc: 'Questions about directory profiles and verification review.',
-  },
-  {
-    title: 'Advertising requests',
-    desc: 'Guidance on Basic, Standard, and Premium monthly placements.',
-  },
-];
-
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { t } = await getServerI18n();
   const contact = getPublicContactConfig();
   const waLink = buildWhatsAppLink(
     contact.whatsapp,
-    'Hello Kigezi MarketLink, I have an enquiry.'
+    t('extraLabels.whatsappGreetingContact')
   );
+
+  const supportTopics = [
+    {
+      title: t('contact.topic1Title'),
+      desc: t('contact.topic1Desc'),
+    },
+    {
+      title: t('contact.topic2Title'),
+      desc: t('contact.topic2Desc'),
+    },
+    {
+      title: t('contact.topic3Title'),
+      desc: t('contact.topic3Desc'),
+    },
+  ];
 
   return (
     <div>
@@ -43,13 +47,13 @@ export default function ContactPage() {
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-raspberry">
-              Contact
+              {t('contact.kicker')}
             </p>
             <h1 className="mt-3 font-display text-[clamp(2.25rem,4vw,3.5rem)] font-medium leading-[1.08] tracking-[-0.035em] text-ink">
-              Tell us what you&apos;re looking for
+              {t('contact.heroTitle')}
             </h1>
             <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
-              Reach our Kabale team for seller registration support, directory verification questions, advertising applications, or general feedback.
+              {t('contact.heroDesc')}
             </p>
           </div>
         </div>
@@ -60,22 +64,26 @@ export default function ContactPage() {
           <Reveal className="space-y-8 lg:col-span-5">
             <div className="space-y-6 bg-stone p-7 text-sm">
               <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-ink">
-                Direct contact details
+                {t('contact.directDetailsTitle')}
               </h2>
 
               <div className="border-t border-line">
                 <div className="flex items-start justify-between gap-4 border-b border-line py-4">
                   <span className="flex items-center gap-2 text-muted shrink-0">
                     <MapPin className="h-4 w-4 text-raspberry" aria-hidden="true" />
-                    Location
+                    {t('contact.locationLabel')}
                   </span>
-                  <span className="text-right font-semibold text-ink">{contact.address}</span>
+                  <span className="text-right font-semibold text-ink">
+                    {contact.isCustomAddress
+                      ? contact.address
+                      : t('extraLabels.defaultOfficeAddress')}
+                  </span>
                 </div>
 
                 <div className="flex items-start justify-between gap-4 border-b border-line py-4">
                   <span className="flex items-center gap-2 text-muted shrink-0">
                     <Phone className="h-4 w-4 text-raspberry" aria-hidden="true" />
-                    Phone
+                    {t('contact.phoneLabel')}
                   </span>
                   {contact.phone ? (
                     <a
@@ -86,7 +94,7 @@ export default function ContactPage() {
                     </a>
                   ) : (
                     <span className="text-right text-xs text-muted">
-                      Use enquiry form
+                      {t('contact.useForm')}
                     </span>
                   )}
                 </div>
@@ -94,7 +102,7 @@ export default function ContactPage() {
                 <div className="flex items-start justify-between gap-4 border-b border-line py-4">
                   <span className="flex items-center gap-2 text-muted shrink-0">
                     <Mail className="h-4 w-4 text-raspberry" aria-hidden="true" />
-                    Email
+                    {t('contact.emailLabel')}
                   </span>
                   {contact.email ? (
                     <a
@@ -105,7 +113,7 @@ export default function ContactPage() {
                     </a>
                   ) : (
                     <span className="text-right text-xs text-muted">
-                      Use enquiry form
+                      {t('contact.useForm')}
                     </span>
                   )}
                 </div>
@@ -119,17 +127,17 @@ export default function ContactPage() {
                   className={buttonClasses({ variant: 'primary', size: 'md', className: 'w-full' })}
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  Chat on WhatsApp
+                  {t('contact.chatWhatsApp')}
                 </a>
               )}
             </div>
 
             <div className="border-t border-line pt-6">
               <h3 className="font-display text-base font-semibold text-ink">
-                Common enquiry topics
+                {t('contact.topicsTitle')}
               </h3>
               <dl className="mt-3 divide-y divide-line text-sm">
-                {SUPPORT_TOPICS.map((topic) => (
+                {supportTopics.map((topic) => (
                   <div key={topic.title} className="py-3">
                     <dt className="font-semibold text-ink">{topic.title}</dt>
                     <dd className="mt-0.5 text-xs text-muted">{topic.desc}</dd>
@@ -140,7 +148,7 @@ export default function ContactPage() {
                 href="/about"
                 className="editorial-link mt-3 text-xs font-semibold text-raspberry"
               >
-                Learn more about Kigezi MarketLink
+                {t('contact.learnMore')}
               </Link>
             </div>
           </Reveal>

@@ -7,6 +7,7 @@ interface BrandLogoProps {
   tone?: 'dark' | 'light';
   size?: BrandLogoSize;
   priority?: boolean;
+  alt?: string;
   className?: string;
 }
 
@@ -30,6 +31,7 @@ export function BrandLogo({
   tone = 'dark',
   size = 'header',
   priority = false,
+  alt = 'Kigezi MarketLink — Local Markets, Smarter Futures',
   className,
 }: BrandLogoProps) {
   const isLight = tone === 'light';
@@ -45,7 +47,7 @@ export function BrandLogo({
     >
       <Image
         src="/images/kigezi-marketlink-logo.png"
-        alt="Kigezi MarketLink — Local Markets, Smarter Futures"
+        alt={alt}
         width={dim}
         height={dim}
         priority={priority}

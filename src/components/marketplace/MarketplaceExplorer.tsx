@@ -11,6 +11,8 @@ import { ProductCardSkeleton } from '@/components/ui/Skeleton';
 import { Button, buttonClasses } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Input';
 import { cn } from '@/lib/utils/format';
+import { useLanguage } from '@/i18n/useLanguage';
+import { getDistrictLabel, getProductCategoryDisplayName } from '@/i18n/translate';
 
 interface MarketplaceExplorerProps {
   initialData: PaginatedResult<Product>;
@@ -35,6 +37,7 @@ export function MarketplaceExplorer({
   locations,
   initialFilters,
 }: MarketplaceExplorerProps) {
+  const { locale, t } = useLanguage();
   const router = useRouter();
   const searchParams = useSearchParams();
   const prefersReduced = useReducedMotion();
@@ -102,8 +105,8 @@ export function MarketplaceExplorer({
               type="search"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              placeholder="Search Irish potatoes, climbing beans, honey, tomatoes..."
-              aria-label="Search marketplace products"
+              placeholder={t('marketplace.searchPlaceholder')}
+              aria-label={t('marketplace.searchAria')}
               className="h-12 w-full rounded-none border border-line-strong bg-ivory pl-10 pr-10 text-sm text-ink placeholder:text-muted/85 transition-colors focus:border-raspberry focus:bg-white focus:outline-none focus:ring-2 focus:ring-raspberry/15"
             />
             {searchText && (
@@ -113,7 +116,7 @@ export function MarketplaceExplorer({
                   setSearchText('');
                   if (initialFilters.search) updateQuery({ search: null });
                 }}
-                aria-label="Clear search"
+                aria-label={t('marketplace.clearSearch')}
                 className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-raspberry-deep cursor-pointer"
               >
                 <X className="h-4 w-4" />
@@ -121,26 +124,26 @@ export function MarketplaceExplorer({
             )}
           </div>
           <Button type="submit" variant="primary" size="lg" loading={isPending} className="h-12 px-8">
-            Search
+            {t('common.search')}
           </Button>
         </form>
 
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-muted">
             <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-            Filter
+            {t('common.filter')}
           </span>
 
           <Select
             value={initialFilters.district}
             onChange={(e) => updateQuery({ district: e.target.value })}
-            aria-label="Filter by district"
+            aria-label={t('marketplace.allDistricts')}
             className="h-10 w-auto min-w-[170px] px-3 text-xs sm:text-sm"
           >
-            <option value="all">All Kigezi Districts</option>
+            <option value="all">{t('marketplace.allDistricts')}</option>
             {uniqueDistricts.map((d) => (
               <option key={d} value={d}>
-                {d}
+                {getDistrictLabel(locale, d)}
               </option>
             ))}
           </Select>
@@ -148,22 +151,22 @@ export function MarketplaceExplorer({
           <Select
             value={initialFilters.sort}
             onChange={(e) => updateQuery({ sort: e.target.value })}
-            aria-label="Sort products"
+            aria-label={t('marketplace.sortNewest')}
             className="h-10 w-auto min-w-[170px] px-3 text-xs sm:text-sm"
           >
-            <option value="newest">Newest listings</option>
-            <option value="price_asc">Price: Low to High</option>
-            <option value="price_desc">Price: High to Low</option>
+            <option value="newest">{t('marketplace.sortNewest')}</option>
+            <option value="price_asc">{t('marketplace.sortPriceAsc')}</option>
+            <option value="price_desc">{t('marketplace.sortPriceDesc')}</option>
           </Select>
 
           <Select
             value={initialFilters.availability}
             onChange={(e) => updateQuery({ availability: e.target.value })}
-            aria-label="Filter by availability"
+            aria-label={t('marketplace.availAvailable')}
             className="h-10 w-auto min-w-[170px] px-3 text-xs sm:text-sm"
           >
-            <option value="available">Available now</option>
-            <option value="all">Include out of stock</option>
+            <option value="available">{t('marketplace.availAvailable')}</option>
+            <option value="all">{t('marketplace.availAll')}</option>
           </Select>
 
           {hasActiveFilters && (
@@ -172,7 +175,7 @@ export function MarketplaceExplorer({
               onClick={resetAll}
               className="editorial-link ml-auto text-xs font-semibold text-raspberry hover:text-raspberry-deep whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Reset filters
+              {t('common.resetFilters')}
             </button>
           )}
         </div>
@@ -180,7 +183,7 @@ export function MarketplaceExplorer({
         {/* Category segmented navigation with real Supabase counts */}
         <div
           role="tablist"
-          aria-label="Product categories"
+          aria-label={t('marketplace.allCategories')}
           className="flex gap-1.5 overflow-x-auto border-t border-line pt-4 pb-1 -mx-1 px-1"
         >
           <button
@@ -195,7 +198,7 @@ export function MarketplaceExplorer({
                 : 'border border-line bg-ivory text-ink hover:border-raspberry hover:text-raspberry'
             )}
           >
-            <span>All Categories</span>
+            <span>{t('marketplace.allCategories')}</span>
             <span
               className={cn(
                 'font-mono text-[11px] tabular-nums',
@@ -222,7 +225,7 @@ export function MarketplaceExplorer({
                     : 'border border-line bg-ivory text-ink hover:border-raspberry hover:text-raspberry'
                 )}
               >
-                <span>{cat.name}</span>
+                <span>{getProductCategoryDisplayName(locale, cat.name, cat.slug)}</span>
                 <span
                   className={cn(
                     'font-mono text-[11px] tabular-nums',
@@ -241,15 +244,19 @@ export function MarketplaceExplorer({
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
         <p className="tabular-nums">
           {isPending
-            ? 'Updating results…'
-            : `Showing ${initialData.items.length} of ${initialData.total} listing${
-                initialData.total === 1 ? '' : 's'
-              }`}
-          {initialData.source === 'demo' ? ' · Demonstration catalog' : ''}
+            ? t('marketplace.updatingResults')
+            : t(
+                initialData.total === 1
+                  ? 'marketplace.showingResults'
+                  : 'marketplace.showingResultsPlural',
+                { shown: initialData.items.length, total: initialData.total }
+              )}
+          {initialData.source === 'demo' ? ` · ${t('common.demoCatalog')}` : ''}
         </p>
         {initialFilters.search && (
           <p className="text-xs text-ink">
-            Search query: <span className="font-semibold">&ldquo;{initialFilters.search}&rdquo;</span>
+            {t('marketplace.searchQueryLabel')}{' '}
+            <span className="font-semibold">&ldquo;{initialFilters.search}&rdquo;</span>
           </p>
         )}
       </div>
@@ -273,13 +280,13 @@ export function MarketplaceExplorer({
           </span>
           <h2 className="mt-5 font-display text-2xl font-medium tracking-[-0.02em] text-ink sm:text-3xl">
             {catalogEmptyWithoutFilters
-              ? 'No approved produce listings published yet'
-              : 'No matching produce found'}
+              ? t('marketplace.emptyCatalogTitle')
+              : t('marketplace.emptyFilterTitle')}
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
             {catalogEmptyWithoutFilters
-              ? 'The live marketplace is connected and ready for Kigezi farmers, wholesalers, and suppliers to list their first harvests in UGX.'
-              : 'Try broadening your search terms, switching districts, or resetting the active filters to view all available listings.'}
+              ? t('marketplace.emptyCatalogDesc')
+              : t('marketplace.emptyFilterDesc')}
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             {catalogEmptyWithoutFilters ? (
@@ -288,19 +295,19 @@ export function MarketplaceExplorer({
                   href="/dashboard/seller"
                   className={buttonClasses({ variant: 'primary', size: 'md' })}
                 >
-                  List your produce
+                  {t('marketplace.listProduce')}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/businesses"
                   className={buttonClasses({ variant: 'outline', size: 'md' })}
                 >
-                  Explore businesses
+                  {t('marketplace.exploreBusinesses')}
                 </Link>
               </>
             ) : (
               <Button type="button" variant="primary" size="md" onClick={resetAll}>
-                Browse all produce
+                {t('marketplace.browseAllProduce')}
               </Button>
             )}
           </div>
@@ -324,7 +331,7 @@ export function MarketplaceExplorer({
 
       {initialData.totalPages > 1 && (
         <nav
-          aria-label="Marketplace pagination"
+          aria-label={t('marketplace.verticalTitle')}
           className="flex items-center justify-center gap-3 border-t border-line pt-8"
         >
           <Button
@@ -335,11 +342,13 @@ export function MarketplaceExplorer({
             onClick={() => updateQuery({ page: String(initialData.page - 1) })}
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            Previous
+            {t('common.previous')}
           </Button>
           <span className="px-4 text-sm text-muted tabular-nums">
-            Page <strong className="text-ink">{initialData.page}</strong> of{' '}
-            <strong className="text-ink">{initialData.totalPages}</strong>
+            {t('common.pageOf', {
+              page: initialData.page,
+              total: initialData.totalPages,
+            })}
           </span>
           <Button
             type="button"
@@ -348,7 +357,7 @@ export function MarketplaceExplorer({
             disabled={initialData.page >= initialData.totalPages || isPending}
             onClick={() => updateQuery({ page: String(initialData.page + 1) })}
           >
-            Next
+            {t('common.next')}
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </Button>
         </nav>
