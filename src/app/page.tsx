@@ -7,7 +7,7 @@ import {
   getProducts,
 } from '@/lib/services/marketplace';
 import { getPublicContactConfig } from '@/lib/supabase/config';
-import { formatUGX } from '@/lib/utils/format';
+import { buildWhatsAppLink, formatUGX } from '@/lib/utils/format';
 import { DemoBanner } from '@/components/ui/DemoBanner';
 import { ProductCard } from '@/components/marketplace/ProductCard';
 import { BusinessCard } from '@/components/businesses/BusinessCard';
@@ -22,47 +22,53 @@ const HARVEST_SHOWCASE = [
   {
     src: '/images/produce-irish-potatoes.jpg',
     alt: 'Freshly harvested red-skinned Irish potatoes from Kabale highlands',
-    label: 'Highland Irish Potatoes',
-    region: 'Kabale & Rubanda',
+    label: '01 / From the farm',
+    region: 'Irish potatoes & highland harvests',
   },
   {
     src: '/images/produce-mixed-harvest.jpg',
     alt: 'Fresh tomatoes, cabbages, avocados, and dry red beans from Kigezi farms',
-    label: 'Vegetables, Fruit & Dry Beans',
-    region: 'Rukiga & Kisoro',
+    label: '02 / Across the counter',
+    region: 'Vegetables, fruit & local depots',
   },
   {
     src: '/images/produce-honey-coffee.jpg',
     alt: 'Golden raw honey, Arabica coffee beans, and fresh matooke',
-    label: 'Raw Honey, Coffee & Matooke',
-    region: 'Kanungu & Rukungiri',
+    label: '03 / At the doorstep',
+    region: 'Honey, coffee & regional hospitality',
   },
-];
-
-const KIGEZI_DISTRICTS = [
-  'Kabale',
-  'Rubanda',
-  'Rukiga',
-  'Kisoro',
-  'Kanungu',
-  'Rukungiri',
 ];
 
 const WORKFLOW_STEPS = [
   {
     number: '01',
     title: 'Tell us what you offer',
-    body: 'Farmers, wholesalers, and local enterprises publish produce with clear UGX pricing, unit sizes, stock quantities, and district location. Every public listing passes moderation.',
+    body: 'Share your products or business type, location and the best way for customers to reach you.',
   },
   {
     number: '02',
-    title: 'Be discovered through search or AI',
-    body: 'Buyers browse by category, town, and availability—or ask Kigezi AI natural questions to locate active sellers and supplies matching real marketplace records.',
+    title: 'Talk through your listing',
+    body: 'Set clear quantities, UGX prices and availability so local buyers can enquire with confidence.',
   },
   {
     number: '03',
-    title: 'Choose how to connect and grow',
-    body: 'Submit purchase requests backed by atomic stock validation that prevents overselling, reach businesses directly, or apply for monthly advertising.',
+    title: 'Choose how to be seen',
+    body: 'Maintain a marketplace or directory presence, or apply for monthly promotion starting at UGX 10,000.',
+  },
+];
+
+const CONVERSATION_ROLES = [
+  {
+    role: 'Produce sellers',
+    body: 'Share the crop, available quantity, UGX price and pickup location clearly so buyers arrive ready to trade.',
+  },
+  {
+    role: 'Restaurant & wholesale buyers',
+    body: 'Check active nearby suppliers before the day starts instead of relying only on scattered phone calls.',
+  },
+  {
+    role: 'Hospitality & tourism',
+    body: 'Help guests and visitors discover trusted local shops, agricultural suppliers and places across Kabale.',
   },
 ];
 
@@ -75,27 +81,30 @@ export default async function HomePage() {
   ]);
 
   const contact = getPublicContactConfig();
+  const waLink = buildWhatsAppLink(
+    contact.whatsapp || contact.phone,
+    'Hello Kigezi MarketLink, I would like to enquire about the marketplace.'
+  );
   const source = featuredRes.source;
   const quickCategories = categoriesRes.items.slice(0, 4).map((cat) => ({
     name: cat.name,
     slug: cat.slug,
   }));
-  const topCategories = categoriesRes.items.slice(0, 4);
 
   return (
     <div>
       <DemoBanner source={source} />
 
-      {/* 1. .x-hero — Full-bleed dark-scrim hero matching Durable */}
+      {/* 1. #hero — Exact Durable full-bleed hero */}
       <HeroSection quickCategories={quickCategories} />
 
-      {/* 2. .x-story — Exact 0.9fr / 1.1fr split with hairline-divided 3-column note strip */}
-      <section className="bg-ivory py-[72px] lg:py-[104px]">
+      {/* 2. #story — 01 / Why we're building this */}
+      <section id="story" className="bg-ivory py-[72px] lg:py-[104px]">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 items-start">
             <Reveal>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-forest">
-                Connecting Kigezi
+              <p className="font-mono text-xs font-medium text-forest">
+                01 / Why we&apos;re building this
               </p>
               <h2 className="mt-3 max-w-[580px] font-display text-[clamp(2rem,3.4vw,3.15rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
                 The right buyer may be closer than you think
@@ -104,35 +113,35 @@ export default async function HomePage() {
 
             <Reveal delay={0.08}>
               <p className="max-w-2xl text-[clamp(17px,1.8vw,23px)] leading-[1.45] text-ink/90">
-                Every listing begins with real work in the hills of Kabale, Rubanda, Rukiga, Kisoro, Kanungu, and Rukungiri. Kigezi MarketLink brings produce, suppliers, hospitality, and local enterprises into one organized digital place.
+                Kabale&apos;s farmers, traders and businesses have plenty to offer. Finding one another should not depend on knowing the right person to call. Kigezi MarketLink puts local supply, useful details and direct enquiries in one mobile-friendly place.
               </p>
               <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted">
-                Built around transparent Ugandan Shilling (UGX) pricing, direct enquiries, and grounded AI search that never invents sellers or stock.
+                We&apos;re starting in Kabale and building for the wider Kigezi region. A customer can look for Irish potatoes or a place to stay; a seller can show what they have, where they are and how to reach them. Kigezi AI helps make those searches more useful.
               </p>
 
               <div className="mt-10 grid border-t border-line sm:grid-cols-3">
                 <div className="py-5 sm:pr-5 sm:border-r sm:border-line">
                   <strong className="block font-display text-[17px] font-semibold text-ink">
-                    6 Kigezi districts
+                    Find nearby
                   </strong>
                   <span className="mt-1.5 block text-xs text-muted">
-                    Rooted in Kabale and built for the wider region
+                    Browse by product and location.
                   </span>
                 </div>
                 <div className="border-t border-line py-5 sm:border-t-0 sm:px-5 sm:border-r sm:border-line">
                   <strong className="block font-display text-[17px] font-semibold text-ink">
-                    UGX pricing
+                    Ask directly
                   </strong>
                   <span className="mt-1.5 block text-xs text-muted">
-                    Clear unit sizes and real stock availability
+                    Start a conversation with a seller.
                   </span>
                 </div>
                 <div className="border-t border-line py-5 sm:border-t-0 sm:pl-5">
                   <strong className="block font-display text-[17px] font-semibold text-ink">
-                    Human moderation
+                    Grow locally
                   </strong>
                   <span className="mt-1.5 block text-xs text-muted">
-                    Listings reviewed before public display
+                    Put Kigezi businesses in view.
                   </span>
                 </div>
               </div>
@@ -141,29 +150,25 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 3. .x-offers — Exact 1.35fr / 1fr / 1fr asymmetric bento with tall photo + forest contrast tile */}
-      <section className="bg-cream py-[72px] lg:py-[96px]">
+      {/* 3. #offers — 02 / What belongs here (exact 1.35fr / 1fr / 1fr Durable grid & copy) */}
+      <section id="offers" className="bg-cream py-[72px] lg:py-[104px]">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <Reveal className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-forest">
-                Explore Categories
+              <p className="font-mono text-xs font-medium text-forest">
+                02 / What belongs here
               </p>
               <h2 className="mt-2 font-display text-[clamp(1.9rem,3.2vw,3rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
                 From the field to the town centre
               </h2>
+              <p className="mt-2 max-w-2xl text-sm text-muted sm:text-[15px]">
+                Produce, places and practical services, organised around how people actually shop and trade in Kabale.
+              </p>
             </div>
-            <Link
-              href="/marketplace"
-              className="editorial-link text-sm font-semibold text-ink hover:text-forest whitespace-nowrap shrink-0"
-            >
-              Browse full catalog
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
           </Reveal>
 
           <div className="mt-10 grid gap-3 lg:grid-cols-[1.35fr_1fr_1fr] lg:grid-rows-[290px_290px]">
-            {/* Tall left featured photo card spanning 2 rows (.x-offer-feature) */}
+            {/* Tall left featured photo card spanning 2 rows */}
             <Link
               href="/marketplace"
               className="group relative flex min-h-[380px] flex-col justify-end overflow-hidden bg-forest-deep p-7 text-ivory lg:row-span-2 lg:min-h-0"
@@ -177,82 +182,109 @@ export default async function HomePage() {
               </div>
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-forest-deep/90 via-forest-deep/35 to-transparent"
+                className="absolute inset-0 bg-gradient-to-t from-forest-deep/92 via-forest-deep/38 to-transparent"
               />
               <div className="relative z-10 max-w-sm">
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-gold">
-                  Kigezi Marketplace
+                <p className="font-mono text-xs text-gold">
+                  Marketplace / Local produce
                 </p>
                 <h3 className="mt-2 font-display text-[clamp(1.5rem,2.2vw,2.2rem)] font-medium leading-[1.12] text-ivory">
                   Know what&apos;s available before you set out
                 </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-ivory/85">
+                  Look for Irish potatoes, beans, maize, tomatoes, avocados, honey and milk with quantity, location, UGX price and direct seller contact.
+                </p>
                 <span className="editorial-link mt-4 text-sm font-semibold text-ivory group-hover:text-gold">
-                  Explore all produce
+                  Browse produce
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </span>
               </div>
             </Link>
 
-            {/* Four sharp flat editorial tiles — echoing Durable's .x-offer-olive contrast on tile 2 */}
-            {topCategories.map((cat, idx) => {
-              const isAccentTile = idx === 1;
-              return (
-                <Link
-                  key={cat.id}
-                  href={`/marketplace?category=${encodeURIComponent(cat.slug)}`}
-                  className={
-                    isAccentTile
-                      ? 'group flex min-h-[220px] flex-col justify-between bg-forest p-7 text-ivory transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[var(--shadow-card-hover)]'
-                      : 'group flex min-h-[220px] flex-col justify-between bg-ivory p-7 text-ink transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[var(--shadow-card-hover)]'
-                  }
-                >
-                  <div>
-                    <p
-                      className={
-                        isAccentTile
-                          ? 'font-mono text-xs text-ivory/75 tabular-nums'
-                          : 'font-mono text-xs text-muted tabular-nums'
-                      }
-                    >
-                      0{idx + 1}
-                    </p>
-                    <h3
-                      className={
-                        isAccentTile
-                          ? 'mt-2.5 font-display text-[clamp(1.4rem,2vw,1.9rem)] font-medium leading-tight text-ivory'
-                          : 'mt-2.5 font-display text-[clamp(1.4rem,2vw,1.9rem)] font-medium leading-tight text-ink transition-colors group-hover:text-forest'
-                      }
-                    >
-                      {cat.name}
-                    </h3>
-                    <p
-                      className={
-                        isAccentTile
-                          ? 'mt-2 text-sm leading-relaxed text-ivory/80 line-clamp-2'
-                          : 'mt-2 text-sm leading-relaxed text-muted line-clamp-2'
-                      }
-                    >
-                      {cat.description}
-                    </p>
-                  </div>
-                  <span
-                    className={
-                      isAccentTile
-                        ? 'editorial-link self-start mt-5 text-xs font-semibold text-ivory group-hover:text-gold'
-                        : 'editorial-link self-start mt-5 text-xs font-semibold text-ink group-hover:text-forest'
-                    }
-                  >
-                    Browse listings
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </span>
-                </Link>
-              );
-            })}
+            {/* 01 / Local discovery */}
+            <Link
+              href="/businesses"
+              className="group flex min-h-[220px] flex-col justify-between bg-ivory p-7 text-ink transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[var(--shadow-card-hover)]"
+            >
+              <div>
+                <p className="font-mono text-xs text-muted">01 / Local discovery</p>
+                <h3 className="mt-2.5 font-display text-[clamp(1.4rem,2vw,1.9rem)] font-medium leading-tight text-ink transition-colors group-hover:text-forest">
+                  Businesses worth finding
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  Find shops, hotels, restaurants, agricultural suppliers and tourism services in a directory made for local searches.
+                </p>
+              </div>
+              <span className="editorial-link self-start mt-5 text-xs font-semibold text-ink group-hover:text-forest">
+                Explore the directory
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+            </Link>
+
+            {/* 02 / Kigezi AI — Contrasting forest-green tile echoing Durable .x-offer-olive */}
+            <Link
+              href="/ask-kigezi"
+              className="group flex min-h-[220px] flex-col justify-between bg-forest p-7 text-ivory transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[var(--shadow-card-hover)]"
+            >
+              <div>
+                <p className="font-mono text-xs text-ivory/75">02 / Kigezi AI</p>
+                <h3 className="mt-2.5 font-display text-[clamp(1.4rem,2vw,1.9rem)] font-medium leading-tight text-ivory">
+                  Ask a better question
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-ivory/80">
+                  Narrow a search by product, supplier or business using grounded answers backed by real marketplace listings.
+                </p>
+              </div>
+              <span className="editorial-link self-start mt-5 text-xs font-semibold text-ivory group-hover:text-gold">
+                Start with Kigezi AI
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+            </Link>
+
+            {/* 03 / For sellers */}
+            <Link
+              href="/dashboard/seller"
+              className="group flex min-h-[220px] flex-col justify-between bg-ivory p-7 text-ink transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[var(--shadow-card-hover)]"
+            >
+              <div>
+                <p className="font-mono text-xs text-muted">03 / For sellers</p>
+                <h3 className="mt-2.5 font-display text-[clamp(1.4rem,2vw,1.9rem)] font-medium leading-tight text-ink transition-colors group-hover:text-forest">
+                  Keep your stock in view
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  Seller accounts and inventory tools let you add products, update UGX prices, manage stock and receive enquiries.
+                </p>
+              </div>
+              <span className="editorial-link self-start mt-5 text-xs font-semibold text-ink group-hover:text-forest">
+                Open seller studio
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+            </Link>
+
+            {/* 04 / Promotion */}
+            <Link
+              href="/advertising"
+              className="group flex min-h-[220px] flex-col justify-between bg-ivory p-7 text-ink transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[var(--shadow-card-hover)]"
+            >
+              <div>
+                <p className="font-mono text-xs text-muted">04 / Promotion</p>
+                <h3 className="mt-2.5 font-display text-[clamp(1.4rem,2vw,1.9rem)] font-medium leading-tight text-ink transition-colors group-hover:text-forest">
+                  Make room for your business
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  Monthly advertising packages start at UGX 10,000. Share what you sell and where your customers are.
+                </p>
+              </div>
+              <span className="editorial-link self-start mt-5 text-xs font-semibold text-ink group-hover:text-forest">
+                See advertising
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+            </Link>
           </div>
 
-          {categoriesRes.items.length > 4 && (
+          {categoriesRes.items.length > 0 && (
             <div className="mt-8 grid gap-x-6 gap-y-3 border-t border-line pt-6 sm:grid-cols-2 lg:grid-cols-4">
-              {categoriesRes.items.slice(4).map((cat) => (
+              {categoriesRes.items.slice(0, 8).map((cat) => (
                 <Link
                   key={cat.id}
                   href={`/marketplace?category=${encodeURIComponent(cat.slug)}`}
@@ -267,40 +299,35 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 4. .x-gallery — Exact 300px left intro beside featured produce / 3-photo strip */}
-      <section className="overflow-hidden bg-ivory py-[72px] lg:py-[104px]">
+      {/* 4. #gallery — 03 / Around the market (exact 300px / 1fr Durable layout) */}
+      <section id="gallery" className="overflow-hidden bg-ivory py-[72px] lg:py-[104px]">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-10 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-14">
             <Reveal>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-forest">
-                Marketplace Listings
+              <p className="font-mono text-xs font-medium text-forest">
+                03 / Around the market
               </p>
               <h2 className="mt-3 font-display text-[clamp(1.9rem,3vw,2.75rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
                 Every listing begins with real work
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-muted">
-                {source === 'demo'
-                  ? 'Showing clearly labelled sample preview listings.'
-                  : featuredRes.items.length > 0
-                  ? 'Approved active produce listings published directly by Kigezi farmers and suppliers in UGX.'
-                  : 'Approved harvests appear here as local sellers publish listings across Kabale and greater Kigezi.'}
+                The harvest, the shop counter, the welcome at the door: Kigezi&apos;s marketplace is made of people, not just product names.
               </p>
               <div className="mt-6 flex flex-col items-start gap-3">
                 <Link
-                  href="/marketplace"
+                  href="/businesses"
                   className="editorial-link text-sm font-semibold text-ink hover:text-forest"
+                >
+                  Discover local businesses
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/marketplace"
+                  className="editorial-link text-sm font-semibold text-forest"
                 >
                   View all produce
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
-                {featuredRes.items.length === 0 && (
-                  <Link
-                    href="/dashboard/seller"
-                    className={buttonClasses({ variant: 'primary', size: 'sm' })}
-                  >
-                    List your produce
-                  </Link>
-                )}
               </div>
             </Reveal>
 
@@ -325,9 +352,9 @@ export default async function HomePage() {
                         />
                       </div>
                       <div className="p-4">
-                        <p className="text-xs text-muted">{item.region}</p>
+                        <p className="font-mono text-xs text-forest">{item.label}</p>
                         <p className="mt-1 font-display text-base font-semibold text-ink">
-                          {item.label}
+                          {item.region}
                         </p>
                       </div>
                     </div>
@@ -349,26 +376,26 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 5. .x-voices — Inverse deep-forest band for Business Directory discovery */}
-      <section className="bg-forest-deep py-[72px] text-ivory lg:py-[100px]">
+      {/* 5. #voices — 04 / The connections that matter (inverse deep-forest band, ZERO fake testimonials) */}
+      <section id="voices" className="bg-forest-deep py-[72px] text-ivory lg:py-[104px]">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <Reveal className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-gold">
-                Business Directory
+              <p className="font-mono text-xs font-medium text-gold">
+                04 / The connections that matter
               </p>
               <h2 className="mt-2 font-display text-[clamp(1.9rem,3.2vw,3rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ivory">
-                Know who&apos;s around the corner
+                A market built around a conversation
               </h2>
               <p className="mt-2 max-w-xl text-sm text-ivory/75">
-                Discover active agricultural suppliers, shops, hotels, restaurants, and services across Kigezi.
+                Different people come to a local marketplace looking for different things. These are the connections we make easier.
               </p>
             </div>
             <Link
               href="/businesses"
               className="editorial-link text-sm font-semibold text-ivory hover:text-gold whitespace-nowrap shrink-0"
             >
-              Discover local businesses
+              Explore the directory
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </Reveal>
@@ -382,41 +409,14 @@ export default async function HomePage() {
               ))}
             </StaggerGrid>
           ) : (
-            <Reveal className="mt-10 grid items-stretch gap-0 bg-ivory text-ink lg:grid-cols-12">
-              <div className="relative aspect-[16/10] overflow-hidden bg-cream lg:col-span-6 lg:aspect-auto">
-                <SafeImage
-                  src="/images/business-local-market.jpg"
-                  alt="Local produce depot and agricultural business in Kabale District"
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              <div className="flex flex-col justify-center p-8 sm:p-10 lg:col-span-6 lg:p-12">
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-forest">
-                  Local Enterprises
-                </p>
-                <h3 className="mt-3 font-display text-2xl font-medium leading-tight text-ink sm:text-3xl">
-                  Bring your shop, depot, hotel, or transport service online
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted sm:text-[15px]">
-                  No active businesses have been published to the live directory yet. Register your enterprise so buyers and visitors across Kabale and greater Kigezi can reach you directly.
-                </p>
-                <div className="mt-7 flex flex-wrap gap-3">
-                  <Link
-                    href="/dashboard/business"
-                    className={buttonClasses({ variant: 'primary', size: 'md' })}
-                  >
-                    Register your business
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                  <Link
-                    href="/businesses"
-                    className={buttonClasses({ variant: 'outline', size: 'md' })}
-                  >
-                    View directory
-                  </Link>
+            <div className="mt-10 grid gap-5 md:grid-cols-3">
+              {CONVERSATION_ROLES.map((item) => (
+                <div key={item.role} className="border border-ivory/20 bg-ivory/5 p-7">
+                  <p className="font-display text-xl font-medium text-ivory">{item.role}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-ivory/80">{item.body}</p>
                 </div>
-              </div>
-            </Reveal>
+              ))}
+            </div>
           )}
 
           <div className="mt-10 flex items-center gap-2 border-t border-ivory/20 pt-5 text-xs text-ivory/75">
@@ -428,19 +428,19 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 6. .x-join — Exact 1fr / 1fr split with hairline-divided 01 / 02 / 03 rows */}
-      <section className="bg-cream py-[72px] lg:py-[104px]">
+      {/* 6. #join — 05 / Take part (exact Durable 1fr / 1fr split & copy) */}
+      <section id="join" className="bg-cream py-[72px] lg:py-[104px]">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <div className="grid items-start gap-12 lg:grid-cols-2 lg:gap-16">
             <Reveal>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-forest">
-                Join Kigezi MarketLink
+              <p className="font-mono text-xs font-medium text-forest">
+                05 / Take part
               </p>
               <h2 className="mt-3 max-w-[560px] font-display text-[clamp(2rem,3.4vw,3.15rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
                 Let&apos;s make your business easier to find
               </h2>
               <p className="mt-4 max-w-[500px] text-[15px] leading-relaxed text-muted">
-                Serving {KIGEZI_DISTRICTS.join(', ')} with one organized platform for agricultural produce, local enterprises, and grounded AI discovery.
+                Grow produce, supply a kitchen, run a shop or welcome travellers? Create an account or get in touch to talk through your listing or monthly advertising.
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-4">
                 <Link
@@ -451,10 +451,10 @@ export default async function HomePage() {
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
-                  href="/dashboard/seller"
+                  href="/contact"
                   className="editorial-link text-sm font-semibold text-ink hover:text-forest"
                 >
-                  Open seller studio
+                  Send an enquiry
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
@@ -484,57 +484,13 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 7. Kigezi AI grounded spotlight */}
-      <section className="bg-ivory py-[72px] lg:py-[92px]">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
-          <Reveal>
-            <div className="grid items-center gap-10 lg:grid-cols-[300px_1fr] lg:gap-14">
-              <div className="mx-auto aspect-square w-full max-w-[260px] overflow-hidden bg-cream lg:mx-0">
-                <img
-                  src="/illustrations/kigezi-ai-mascot.jpg"
-                  alt="Kigezi AI friendly smiling sprout mascot holding fresh highland vegetables"
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              <div className="space-y-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-forest">
-                  Grounded Assistant
-                </p>
-                <h2 className="font-display text-[clamp(1.9rem,3.2vw,2.9rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
-                  Ask a better question with Kigezi AI
-                </h2>
-                <p className="max-w-2xl text-[15px] leading-relaxed text-muted">
-                  Ask practical questions like &ldquo;Where can I buy 10 bags of Irish potatoes in Kabale?&rdquo; or &ldquo;Which suppliers have fresh tomatoes?&rdquo; Kigezi AI cites only real marketplace records—never invented sellers, stock, or prices.
-                </p>
-                <div className="flex flex-wrap items-center gap-5 pt-2">
-                  <Link
-                    href="/ask-kigezi"
-                    className={buttonClasses({ variant: 'primary', size: 'lg' })}
-                  >
-                    Open Kigezi AI
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                  <Link
-                    href="/about"
-                    className="editorial-link text-sm font-semibold text-ink hover:text-forest"
-                  >
-                    How it stays accurate
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* 8. Advertising packages — Durable flat cards on warm stone */}
+      {/* Advertising packages (live UGX data, Durable card rhythm) */}
       <section className="border-t border-line bg-stone py-[72px] lg:py-[96px]">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <Reveal className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-forest">
-                Advertising
+              <p className="font-mono text-xs font-medium text-forest">
+                Monthly promotion
               </p>
               <h2 className="mt-2 font-display text-[clamp(1.9rem,3.2vw,3rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
                 Put your business where local customers look
@@ -544,7 +500,7 @@ export default async function HomePage() {
               href="/advertising"
               className="editorial-link text-sm font-semibold text-ink hover:text-forest whitespace-nowrap shrink-0"
             >
-              Compare packages
+              See advertising
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </Reveal>
@@ -602,40 +558,46 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 9. .x-contact — Durable 0.9fr / 1.1fr closing contact band */}
-      <section className="border-t border-line bg-ivory py-[72px] lg:py-[96px]">
+      {/* 7. #enquiry — 06 / Kabale is the starting point */}
+      <section id="enquiry" className="border-t border-line bg-ivory py-[72px] lg:py-[104px]">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <div className="grid items-start gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
             <Reveal>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-forest">
-                Get in touch
+              <p className="font-mono text-xs font-medium text-forest">
+                06 / Kabale is the starting point
               </p>
               <h2 className="mt-3 font-display text-[clamp(2rem,3.4vw,3.1rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
                 Tell us what you&apos;re looking for
               </h2>
               <p className="mt-4 max-w-[470px] text-[15px] leading-relaxed text-muted">
-                Reach our Kabale team for seller onboarding, business verification, advertising applications, or marketplace feedback.
+                Looking for a supplier, interested in listing your business, or curious about Kigezi AI? Send a short enquiry and we can continue the conversation.
               </p>
             </Reveal>
 
             <Reveal delay={0.08} className="border-t border-line">
               <div className="flex items-center justify-between gap-4 border-b border-line py-4 text-sm">
-                <span className="text-muted">Base location</span>
+                <span className="text-muted">Based in</span>
                 <span className="font-semibold text-ink text-right">{contact.address}</span>
               </div>
               {contact.phone && (
                 <div className="flex items-center justify-between gap-4 border-b border-line py-4 text-sm">
-                  <span className="text-muted">Phone</span>
+                  <span className="text-muted">Call</span>
                   <a href={`tel:${contact.phone}`} className="editorial-link font-mono font-bold text-forest tabular-nums">
                     {contact.phone}
                   </a>
                 </div>
               )}
-              {contact.email && (
+              {waLink && (
                 <div className="flex items-center justify-between gap-4 border-b border-line py-4 text-sm">
-                  <span className="text-muted">Email</span>
-                  <a href={`mailto:${contact.email}`} className="editorial-link font-semibold text-forest break-all">
-                    {contact.email}
+                  <span className="text-muted">WhatsApp</span>
+                  <a
+                    href={waLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="editorial-link font-bold text-forest"
+                  >
+                    Start a chat
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 </div>
               )}
@@ -648,10 +610,10 @@ export default async function HomePage() {
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
-                  href="/about"
+                  href="/ask-kigezi"
                   className="editorial-link text-sm font-semibold text-ink hover:text-forest"
                 >
-                  About Kigezi MarketLink
+                  Open Kigezi AI
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>

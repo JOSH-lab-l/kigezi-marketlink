@@ -120,7 +120,10 @@ export default async function BusinessesPage({
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <div className="grid items-start gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
             <Reveal>
-              <h2 className="font-display text-[clamp(1.75rem,3vw,2.65rem)] font-medium leading-[1.1] tracking-[-0.03em] text-ink">
+              <p className="font-mono text-xs font-medium text-forest">
+                01 / Local discovery
+              </p>
+              <h2 className="mt-2 font-display text-[clamp(1.75rem,3vw,2.65rem)] font-medium leading-[1.1] tracking-[-0.03em] text-ink">
                 A useful introduction to local trade
               </h2>
             </Reveal>
@@ -156,6 +159,14 @@ export default async function BusinessesPage({
       {/* 3. Live Business Explorer in Durable tint band */}
       <section id="directory-listings" className="scroll-mt-20 border-y border-line bg-cream py-14 lg:py-20">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+          <Reveal className="mb-8">
+            <p className="font-mono text-xs font-medium text-forest">
+              02 / Browse by need
+            </p>
+            <h2 className="mt-2 font-display text-[clamp(1.85rem,3vw,2.65rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
+              The businesses behind a day in Kabale
+            </h2>
+          </Reveal>
           <BusinessExplorer
             businesses={items}
             locations={locations}
@@ -169,14 +180,18 @@ export default async function BusinessesPage({
       <section className="bg-ivory py-16 lg:py-24">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <Reveal className="max-w-xl">
-            <h2 className="font-display text-[clamp(1.85rem,3vw,2.75rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
+            <p className="font-mono text-xs font-medium text-forest">
+              03 / Two ways in
+            </p>
+            <h2 className="mt-2 font-display text-[clamp(1.85rem,3vw,2.75rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
               Looking for a business or bringing yours?
             </h2>
           </Reveal>
           <div className="mt-10 grid gap-4 md:grid-cols-2">
             <Reveal className="flex flex-col justify-between bg-stone p-8 sm:p-10">
               <div>
-                <h3 className="font-display text-2xl font-medium text-ink">
+                <p className="font-mono text-xs text-muted">For customers</p>
+                <h3 className="mt-2 font-display text-2xl font-medium text-ink">
                   Tell us what you need to find
                 </h3>
                 <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
@@ -184,14 +199,15 @@ export default async function BusinessesPage({
                 </p>
               </div>
               <Link href="/ask-kigezi" className="editorial-link self-start mt-7 text-sm font-semibold text-forest">
-                Ask Kigezi AI
+                Ask about a business
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </Reveal>
 
             <Reveal delay={0.08} className="flex flex-col justify-between bg-forest p-8 text-ivory sm:p-10">
               <div>
-                <h3 className="font-display text-2xl font-medium text-ivory">
+                <p className="font-mono text-xs text-gold">For businesses</p>
+                <h3 className="mt-2 font-display text-2xl font-medium text-ivory">
                   Give people a reason to call
                 </h3>
                 <p className="mt-3 max-w-md text-sm leading-relaxed text-ivory/80">
@@ -208,8 +224,8 @@ export default async function BusinessesPage({
           {/* 5. .x-directory-how numbered hairline steps */}
           <div className="mt-20 grid items-start gap-12 border-t border-line pt-16 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
             <Reveal>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-forest">
-                Directory guide
+              <p className="font-mono text-xs font-medium text-forest">
+                04 / Building a useful listing
               </p>
               <h2 className="mt-3 font-display text-[clamp(1.85rem,3vw,2.65rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
                 A directory entry starts with the right details

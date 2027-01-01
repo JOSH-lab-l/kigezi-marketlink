@@ -198,7 +198,10 @@ export default async function MarketplacePage({
       <section className="bg-cream py-16 lg:py-24">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <Reveal className="max-w-xl">
-            <h2 className="font-display text-[clamp(1.85rem,3vw,2.75rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
+            <p className="font-mono text-xs font-medium text-forest">
+              02 / Useful details
+            </p>
+            <h2 className="mt-2 font-display text-[clamp(1.85rem,3vw,2.75rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
               A useful connection starts with the details
             </h2>
           </Reveal>
@@ -249,8 +252,8 @@ export default async function MarketplacePage({
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <div className="grid items-start gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
             <Reveal>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-forest">
-                How buying works
+              <p className="font-mono text-xs font-medium text-forest">
+                03 / How buying works
               </p>
               <h2 className="mt-3 font-display text-[clamp(1.85rem,3vw,2.75rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
                 From a product name to a useful conversation

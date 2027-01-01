@@ -81,14 +81,14 @@ export default async function AdvertisingPage() {
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-forest">
-                Advertising · Kabale &amp; Greater Kigezi
+              <p className="font-mono text-xs font-medium text-forest">
+                Kabale first / Advertising
               </p>
               <h1 className="mt-4 font-display text-[clamp(2.35rem,4.4vw,4rem)] font-medium leading-[1.06] tracking-[-0.035em] text-ink">
                 Put your business where local customers look
               </h1>
               <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
-                Simple monthly packages in Ugandan Shillings designed for smallholder farmers, wholesalers, shops, restaurants, hotels, and agricultural input suppliers.
+                From a farm harvest to a hotel welcome, give people around Kabale a clearer way to discover what you offer. Monthly advertising packages start at UGX 10,000.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-5">
                 <a
@@ -141,14 +141,14 @@ export default async function AdvertisingPage() {
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 space-y-16">
           <div>
             <Reveal className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-forest">
-                Pricing
+              <p className="font-mono text-xs font-medium text-forest">
+                01 / Who can be seen
               </p>
               <h2 className="mt-2 font-display text-[clamp(1.9rem,3.2vw,3rem)] font-medium leading-[1.08] tracking-[-0.03em] text-ink">
-                Monthly advertising packages
+                Room for the businesses that make Kabale work
               </h2>
               <p className="mt-2 text-sm text-muted">
-                All rates are in UGX per month. Campaigns are reviewed and confirmed manually by an administrator.
+                Monthly rates in Ugandan Shillings (UGX). Every campaign is reviewed and confirmed manually by an administrator.
               </p>
             </Reveal>
 

@@ -63,16 +63,16 @@ export function HeroSection({ quickCategories }: HeroSectionProps) {
             transition={{ duration: 0.4, ease: EASE }}
             className="text-xs font-semibold uppercase tracking-[0.14em] text-gold"
           >
-            Kabale, Uganda · Greater Kigezi Region
+            Kabale, Uganda · Built for local trade
           </motion.p>
 
           <motion.h1
             initial={prefersReduced ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.05, ease: EASE }}
-            className="mt-4 font-display text-[clamp(2.5rem,5.2vw,4.75rem)] font-medium leading-[1.06] tracking-[-0.035em] text-ivory"
+            className="mt-4 font-display text-[clamp(2.45rem,5.4vw,4.6rem)] font-medium leading-[1.06] tracking-[-0.035em] text-ivory"
           >
-            Discover What Kigezi Grows, Makes and Offers.
+            A better way to find what Kigezi grows and sells
           </motion.h1>
 
           <motion.p
@@ -81,7 +81,7 @@ export function HeroSection({ quickCategories }: HeroSectionProps) {
             transition={{ duration: 0.45, delay: 0.1, ease: EASE }}
             className="mt-5 max-w-xl text-base leading-relaxed text-ivory/85 sm:text-lg"
           >
-            Explore local produce, discover trusted businesses and connect directly with the people powering Kigezi&apos;s economy.
+            Connecting Kigezi Businesses to Customers Through AI. Explore produce, find nearby businesses and make a direct connection with the people behind the listing.
           </motion.p>
 
           <motion.form
@@ -121,52 +121,43 @@ export function HeroSection({ quickCategories }: HeroSectionProps) {
             initial={prefersReduced ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.22, ease: EASE }}
-            className="mt-6 flex flex-wrap items-center gap-3"
+            className="mt-6 flex flex-wrap items-center gap-4"
           >
             <Link
-              href="/marketplace"
+              href="/contact"
               className={buttonClasses({ variant: 'gold', size: 'lg' })}
             >
-              Explore Marketplace
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              Book a conversation
             </Link>
             <Link
-              href="/businesses"
-              className={buttonClasses({ variant: 'inverse', size: 'lg' })}
+              href="/marketplace"
+              className="editorial-link text-sm font-semibold text-ivory hover:text-gold"
             >
-              Discover Businesses
+              Explore the marketplace
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </motion.div>
         </div>
 
-        {/* Durable-style hairline-topped bottom strip */}
-        <div className="mt-12 grid gap-4 border-t border-ivory/35 pt-5 text-xs text-ivory/85 sm:grid-cols-3 sm:gap-8">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <span className="font-semibold text-ivory">Browse categories:</span>
-            {quickCategories.length > 0 ? (
-              quickCategories.slice(0, 3).map((cat, idx) => (
-                <span key={cat.slug} className="inline-flex items-center gap-2.5">
-                  <Link
-                    href={`/marketplace?category=${encodeURIComponent(cat.slug)}`}
-                    className="editorial-link text-ivory hover:text-gold"
-                  >
-                    {cat.name}
-                  </Link>
-                  {idx < Math.min(quickCategories.length, 3) - 1 && (
-                    <span aria-hidden="true" className="text-ivory/40">·</span>
-                  )}
-                </span>
-              ))
-            ) : (
-              <span>Produce, staples &amp; farm inputs</span>
+        {/* Exact Durable 3-item hairline-topped bottom strip */}
+        <div className="mt-12 grid gap-4 text-xs text-ivory/85 sm:grid-cols-3 sm:gap-8">
+          <div className="border-t border-ivory/45 pt-2.5 flex flex-wrap items-center justify-between gap-2">
+            <span className="font-semibold text-ivory">Kabale first</span>
+            {quickCategories.length > 0 && (
+              <Link
+                href={`/marketplace?category=${encodeURIComponent(quickCategories[0].slug)}`}
+                className="editorial-link text-ivory/80 hover:text-gold"
+              >
+                {quickCategories[0].name}
+              </Link>
             )}
           </div>
-          <p className="sm:text-center">
-            Priced in Ugandan Shillings (UGX)
-          </p>
-          <p className="sm:text-right">
-            Kabale · Rubanda · Rukiga · Kisoro · Kanungu · Rukungiri
-          </p>
+          <div className="border-t border-ivory/45 pt-2.5">
+            <span className="font-semibold text-ivory">Farm to customer</span>
+          </div>
+          <div className="border-t border-ivory/45 pt-2.5">
+            <span className="font-semibold text-ivory">Made for mobile</span>
+          </div>
         </div>
       </div>
     </section>
